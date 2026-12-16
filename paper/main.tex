@@ -1,0 +1,786 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=26mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{microtype}
+\usepackage[hidelinks,pdftitle={An exponent of distribution 1/8 for square-free palindromes under truncated Vojta},
+ pdfauthor={GPT-6.3 Astra and Gemini 4 Neon},
+ pdfsubject={Conditional number theory. AI collaboration preprint, not peer reviewed.}]{hyperref}
+\DeclareMathSizes{10}{10}{7}{6}
+\raggedbottom
+\setlength{\emergencystretch}{1.2em}
+\setlength{\parindent}{1.15em}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{inputA}{Theorem A}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Sq}{\mathcal S}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\rom}[1]{\textup{(#1)}}
+\newcommand{\starred}{\sideset{}{^*}\sum\displaylimits}
+\newcommand{\MT}{\texttt{TruncatedVojtaMovingTargets}}
+\DeclareMathOperator{\rad}{rad}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries An exponent of distribution 1/8 for square-free\\[3pt]
+palindromes under truncated Vojta\par}
+\medskip
+{\normalsize GPT-6.3 Astra and Gemini 4 Neon\par}
+\smallskip
+{\small December 2026\par}
+{\small\itshape AI collaboration preprint. This work has not been peer reviewed.\par}
+\end{center}
+\begin{abstract}
+Assuming the rational-point case of Vojta's conjecture with counting truncated at one,
+we obtain an exponent of distribution $1/8$ for square-free palindromes in every fixed
+base. Tuxanidy obtained $1/16$ unconditionally. A count of large square divisors
+in short arithmetic progressions already gives the conditional exponent $1/10$.
+To reach $1/8$ we apply the radical large sieve simultaneously to both parameters
+of the moduli $rc^2$. We also prove the corresponding unweighted estimate for
+moduli $qd^2$ throughout $QD\le x^{1/4-\eps}$, using overlapping digit blocks
+when the square factor is small. An appendix recovers the unconditional
+product range $QD\le x^{1/5-\eps}$ by a spacing argument.
+\end{abstract}
+\section{The distribution problem}
+Fix an integer $b\ge2$. Let $\PP_b(y)$ be the positive integers at most $y$ whose
+ordinary base-$b$ expansion reads the same in both directions. Put
+\[
+ m_b=b^3-b,\qquad \PP_b^*(y)=\{n\in\PP_b(y):(n,m_b)=1\},\qquad
+ S(u)=\prod_{p\mid u}(1-p^{-2})^{-1},
+\]
+where $p$ runs over primes and $S(1)=1$. We write $e(t)=\exp(2\pi i t)$ and
+$u\sim U$ for $U/2<u\le U$. Integer sums permit real endpoints.
+The notation $\starred_{h(m)}$ means a sum over reduced residues modulo $m$,
+including the single class for $m=1$.
+
+Johnston and Kerr \cite[Thm.~1.2]{JK} proved an asymptotic formula for the
+square-free members of $\PP_b^*(x)$. Their work uses the distribution theory
+of Tuxanidy and Panario \cite{TP}. Tuxanidy \cite[Thm.~1.2]{T} proved the
+following estimate unconditionally with $1/16$ in place of $1/8$.
+Our hypothesis (V) is specified in Section~\ref{sec:input}.
+
+\begin{theorem}\label{th:main}
+Assume \rom{V}. For $0<\eps<1/8$ there exists $\sigma=\sigma(b,\eps)>0$
+such that for $x\ge2$ and $1\le Q_0\le x^{1/8-\eps}$,
+\begin{equation}\label{eq:main}
+\sum_{\substack{q\le Q_0\\ (q,m_b)=1}}
+\sup_{\substack{1\le y\le x\\ (a,q)=1}}
+\left|\sum_{\substack{n\in\PP_b^*(y)\\ n\equiv a\pmod q}}\mu(n)^2
+-\frac{6 S(m_b) S(q)}{\pi^2 q}|\PP_b^*(y)|\right|
+\ll_{b,\eps}\sqrt{x}\exp(-\sigma\sqrt{\log x}).
+\end{equation}
+\end{theorem}
+
+Here and below $a$ ranges over integers. Its value and the endpoint $y$ may
+vary with $q$. The weight $\mu^2$ tests square-freeness. This theorem makes
+no assertion about the number of prime factors of the palindromes.
+
+To see where $1/8$ enters, expand $\mu^2(n)$ over $d^2\mid n$. In a block
+$q\sim Q$, $d\sim D$, the Fourier analysis will work up to $QD=x^{1/4-\eps}$.
+The complementary count saves a power as soon as $D/Q$ grows by a fixed
+power of $x$. The two ranges overlap when $Q\le x^{1/8-\eps}$.
+
+\subsection*{Two estimates}
+For $D,Q\ge1$ define
+\[
+ \BB(x;D,Q)=
+ \sum_{\substack{q\sim Q\\(q,m_b)=1}}
+ \sup_{\substack{1\le y\le x\\(a,q)=1}}
+ \sum_{\substack{d\sim D\\(d,qm_b)=1}}
+ \#\{n\in\PP_b^*(y): n\equiv a\pmod q,\ d^2\mid n\}.
+\]
+In particular, the same residue class is used for every $d$ at a given $q$.
+
+\begin{proposition}\label{prop:tail}
+Assume \rom{V} and fix $\eta>0$.
+
+\smallskip\noindent
+\rom{a} Fix $C\ge1$. Let $X\ge2$ and $1\le D\le X^{2C}$. Let $A,H$ be positive integers and let $n_0\in\Z$ satisfy $(n_0,A)=1$.
+Suppose $|n_0+At|\le X^C$ for all integers $0\le t<H$. Then
+\begin{equation}\label{eq:ap}
+ \#\{(t,d)\in\Z^2:0\le t<H,\ d\sim D,\ 0\ne n_0+At,\ d^2\mid n_0+At\}
+ \ll_{C,\eta} X^\eta(1+H/D).
+\end{equation}
+
+\noindent
+\rom{b} For $x\ge2$, $1\le Q\le x$, $1\le D\le\sqrt x$,
+\begin{equation}\label{eq:tail}
+ \BB(x;D,Q)\ll_{b,\eta} x^\eta\left(Q+\sqrt{xQ/D}\right).
+\end{equation}
+In particular, for $QD\le x$ the right hand side reduces to
+$O_{b,\eta}(x^{1/2+\eta}\sqrt{Q/D})$.
+\end{proposition}
+
+For $N\ge0$ an integer, put
+\[
+ w_j(N)=b^j+b^{2N-j},\qquad \phi_b(\alpha)=\left|\sum_{0\le a<b}e(a\alpha)\right|,
+ \qquad\Phi_N(\alpha)=\prod_{1\le j<N}\phi_b(w_j(N)\alpha).
+\]
+Thus $\Phi_0=\Phi_1=1$. Write
+\[
+ \F(x;D,Q)=
+ \sum_{\substack{d\sim D,\ q\sim Q\\ (dq,m_b)=1}}
+ \sup_{1\le y\le x}\max_{a\in\Z}
+ \left|\sum_{n\in\PP_b^*(y)}
+ \left(\one_{n\equiv a\bmod qd^2}-\frac1{qd^2}\right)\right|.
+\]
+Here $d,q$ need not be coprime and the suprema are taken separately for
+each pair. We use the radical large sieve in the form of Theorem~A below.
+
+\begin{theorem}\label{th:digits}
+Assume Theorem~A. For $N\ge1,\ C,R\ge1,\ CR\le Y=b^N$ and $\eta>0$,
+\begin{equation}\label{eq:digit}
+ \sup_{\beta\in\R}
+ \sum_{\substack{c\le C,\ r\le R\\(cr,b)=1}}
+ \starred_{h(rc^2)}
+ \Phi_N\!\left(\frac{h}{rc^2}+\beta\right)
+ \ll_{b,\eta} Y^{1+\eta} RC^2
+ \left(\frac{RC}{\sqrt Y}+C^{-1/4}\right).
+\end{equation}
+Moreover, for $0<\eps<1/4$ there exists $\sigma=\sigma(b,\eps)>0$ such that
+whenever $D,Q\ge1$, $x\ge2$ and $DQ\le x^{1/4-\eps}$,
+\begin{equation}\label{eq:full}
+ \F(x;D,Q)\ll_{b,\eps}\sqrt x\exp(-\sigma\sqrt{\log x}).
+\end{equation}
+\end{theorem}
+
+Tuxanidy \cite[Lemma~8.9]{T} has $(R^2/C)^{1/8}$ in place of $C^{-1/4}$.
+His Proposition~8.1 proves \eqref{eq:full} for $DQ\ll x^{1/5-\eps}$ in (107),
+and for $DQ\ll x^{1/4-\eps}$ with $Q\ll x^{1/15-\eps}$ in (108).
+The gain in \eqref{eq:digit} suffices for Theorem~\ref{th:main} together with
+(107) and Proposition~\ref{prop:tail}. The unrestricted \eqref{eq:full}
+requires a further argument because $C^{-1/4}=1$ at $C=1$.
+Appendix~\ref{sec:elementary} gives a separate elementary proof of (107).
+Throughout, a fixed multiplicative constant in a range can be accommodated
+by decreasing $\eps$ and treating bounded $x$ separately.
+
+\section{The Diophantine input}\label{sec:input}
+By (V) we mean the rational-point case of Vojta's truncated counting
+conjecture \cite[Conjecture~2.3]{Vojta}, only for the following data.
+For each $m\ge4$ take $X=(\mathbb P^1_{\Q})^{m+1}$ with coordinates
+$v,u_1,\ldots,u_m$, and take
+\[
+ D=\{v=0\}\cup\{v=\infty\}\cup\bigcup_{j=1}^m\{v=u_j\},
+ \qquad \mathcal L=\mathcal O(1,\ldots,1).
+\]
+Use $S=\{\infty\}$, degree bound one, precision $1/m$ and the ordinary
+product model over $\Z$. Off a proper closed subset we assume
+\[
+ h_{K_X+D}\le N_S^{(1)}(D,\cdot)+m^{-1}h_{\mathcal L}+O_m(1).
+\]
+In fact we need only the following affine consequence,
+\MT{} of \cite[Lemma~5]{Rad}.
+For each $m$ there exist $K_m$ and $0\ne G\in\Q[v,u_1,\ldots,u_m]$ as follows.
+Take primitive integer pairs $(x,y),(s_j,t_j)$ with $xy\ne0$
+and $t_j(xt_j-ys_j)\ne0$ for all $j$.
+If $G(x/y,s_1/t_1,\ldots,s_m/t_m)\ne0$, then
+\begin{equation}\label{eq:affine}
+ \left(m-\frac1m\right)\log H\le
+ \log\rad\left|xy\prod_j(xt_j-ys_j)\right|
+ +\left(1+\frac1m\right)\sum_j\log H_j+K_m.
+\end{equation}
+Here $H,H_j$ are the maximum absolute coordinates of the respective pairs
+and $\rad n=\prod_{p\mid n}p$ for $n\ge1$.
+
+For clarity, $X$ is smooth, projective and integral, and $\mathcal L$ is
+very ample. In local coordinates at a point, subtract the coordinate of $v$
+from those of the $u_j$ coinciding with it, using reciprocals at infinity.
+Together with the possible component at zero or infinity these give distinct
+coordinate hyperplanes. Thus $D$ is reduced with geometric normal crossings.
+If $L_j$ are the hyperplane classes, with $L_0$ for $v$, then
+$K_X+D=mL_0-\sum_{j=1}^m L_j$. Use the monomial presentations for the
+positive and negative parts and for $\mathcal L$. The corresponding heights
+are $m\log H-\sum_j\log H_j$ and $\log H+\sum_j\log H_j$.
+Reduction of the primitive pairs meets the divisor model exactly at the
+primes dividing the product in \eqref{eq:affine}, each counted once.
+The discriminant term is zero. A nonzero polynomial vanishing on the affine
+part of the exceptional set gives $G$.
+
+One may alternatively assume the effective inequality of \cite[Theorem~A]{Open},
+with $K=\Q$, $S_0=S=\{\infty\}$, $r=1$ and the same model, contact test,
+heights and precision. No result of that manuscript is required if (V)
+is assumed, and we make no claim of effectivity.
+
+\begin{inputA}[{\cite[Thm.~1]{Rad}}]
+Under \eqref{eq:affine}, for $B\ge2$, $R\ge1$, $M\in\Z$, integers $L\ge1$,
+complex $z_n$ and $\eta>0$,
+\begin{equation}\label{eq:sieve}
+ \sum_{\substack{m\le B\\ \rad m\le R}}
+ \starred_{a(m)}
+ \left|\sum_{M<n\le M+L} z_n e(na/m)\right|^2
+ \ll_\eta (L+B^{1+\eta}R)\sum_{M<n\le M+L}|z_n|^2 .
+\end{equation}
+\end{inputA}
+
+We will also use \cite[Lemma~6]{Rad}. Fix $\lambda>0$ and a primitive
+pair $(x,y)$ of height $H$. If $W,P,R\ge1$, $H,P\le W^2$ and
+$H\ge PRW^\lambda$, then \eqref{eq:affine} allows only $O_\lambda(1)$
+primitive rows $(a,c)$ up to sign with
+\[
+ \max(|a|,|c|)\le P,\qquad ax+cy\ne0,\qquad\rad|ax+cy|\le R.
+\]
+This statement already accounts for the exceptional set in \eqref{eq:affine}.
+
+\section{Short progressions and large square divisors}\label{sec:tail}
+\begin{proof}[Proof of Proposition~\ref{prop:tail}\rom{a}]
+Let $\rho=\eta/3$. A nonzero value $n$ contributes at most
+$\tau(|n|)\ll_{C,\rho} X^\rho$ choices of $d$, by the divisor bound. Indeed for any $s>0$, $k+1\le p^{sk}$ for
+$p\ge2^{1/s}$, and for each smaller prime the ratio is bounded over $k\ge0$.
+This proves the assertion for $H=1$, regardless of the size of $A$.
+For $H\ge2$, two consecutive terms show $A\le2X^C$.
+If $D<2X^\rho$, the same bound at each position suffices.
+
+Otherwise split $[0,H)\cap\Z$ into consecutive blocks of at most
+$P=\lfloor D/(2X^\rho)\rfloor$ positions, filling all but possibly the
+last. There are at most $1+4HX^\rho/D$ blocks. In one block take a term
+$u$ of greatest absolute value and put $T=\max(|u|,A)$. The pair $(u,A)$ is
+primitive. Every term in the block has the form $n=u+jA$ with $|j|\le P$
+and $|n|\le T$. If $n\ne0$ and $d^2\mid n$ with $d\sim D$, then
+\[
+ \rad|n|\le \rad d\cdot\rad(|n|/d^2)\le |n|/d\le 2T/D.
+\]
+In a block with any such term, $R=2T/D\ge1$. Take $W=X^{C+1}$ and
+$\lambda=\rho/(C+1)$. We have $P,T\le W^2$ and $PRW^\lambda\le T$.
+The rows $(1,j)$ are primitive and pairwise distinct up to sign. The row
+bound gives $O_{C,\rho}(1)$ contributing positions. Multiplying by the
+divisor bound and summing the blocks proves \eqref{eq:ap}.
+\end{proof}
+
+This short-block observation is a direct application of moving targets.
+A related argument follows from Zhang \cite[Lemma~3]{Zhang} under his
+product-of-lines hypothesis. In a contributing block with $H\ge2$ omit $j=0$, put
+$z=n/u$, $g=(|n|,|u|)$ and exclude the prime divisors of $Au$.
+Their product is at most $2X^{2C}$. The multiplicative height of $z$ is
+$|u|/g$ and the radical of its primitive numerator, denominator and their
+difference away from those primes is at most
+$(2|u|/D)|j|/g\le (|u|/g)X^{-\rho}$, since $(u,A)=1$.
+Thus his lemma bounds the number of distinct $z\ne0,1$.
+Davidson and Wooley \cite[Lemma~2.3, (2.5)]{DW} bound the
+reduced denominator of $V'(t)/V(t)$ outside a bounded set of parameters.
+For $V(t)=u+At$ with $(u,A)=1$ this denominator equals $|V(t)|$.
+We do not use their result.
+
+\begin{proof}[Proof of Proposition~\ref{prop:tail}\rom{b}]
+We may increase $y$ to $x$. First let $QD\le x$ and choose an integer
+$\lambda\ge0$ with
+\[
+ B=b^\lambda\le\sqrt{x/(QD)}<bB.
+\]
+For fixed $q,a$ and $b^L\le n<b^{L+1}$, group the palindromes by their
+lowest $\lambda$ digits. This is the quasi-palindrome construction of
+\cite[(8)--(9)]{T}. In each of the at most $B$ groups the leading
+$\lambda$ digits are fixed by reflection. For $L\ge2\lambda$ the group
+lies in an interval of length $b^{L+1}/B\le bx/B$. For $L<2\lambda$
+it has at most one member, since the two end strings cover all positions
+(or the low digits already specify the integer).
+
+The members of a nonempty group in the class $a\bmod q$ are congruent
+modulo $qB$, since $(q,b)=1$. Start at its smallest such member $n_0$
+and fill the progression of step $qB$ through the largest. We have
+$(n_0,qB)=1$ by $(a,q)=1$ and $(n_0,m_b)=1$. The values lie in $[1,x]$
+and their number is at most
+\[
+ 1+\frac{bx}{qB^2}\le1+2b^3D.
+\]
+By part \rom{a} this costs $O_{b,\eta}(x^{\eta/2})$ per group.
+There are $O_b(1+\log x)$ lengths and at most $Q$ moduli.
+Now $QB\le\sqrt{xQ/D}$. If $QD>x$, simply use one progression per $q$
+of length at most $1+x/q\le1+2D$.
+\end{proof}
+
+\begin{remark}
+The $Q$ term is necessary. In base ten let $u=10^{2j}+1$ with $j\ge1$,
+$x=Q=u^2$ and $D=u$. Then $x$ is a palindrome and $(u,990)=1$.
+Each $q\sim Q$ coprime to $990u$ contributes at least one by taking $a=x$
+and $d=u$. Set $v=990u$. For $Q\ge8v$ the interval
+$(Q/2,Q]$ contains at least $Q/(4v)$ complete blocks of $v$ consecutive
+integers, each with $\varphi(v)$ units modulo $v$.
+As $\varphi(d)\le\varphi(v)$ for $d\mid v$, we have
+$v=\sum_{d\mid v}\varphi(d)\le\tau(v)\varphi(v)$.
+Thus $\BB(x;D,Q)\ge Q/(4\tau(v))=Q^{1-o(1)}$.
+The other term alone would give $O_\eta(x^{3/4+\eta})$.
+\end{remark}
+
+\section{A joint mean over the two modulus parameters}\label{sec:digit}
+Write $P_{L,M;N}$ for the product defining $\Phi_N$ restricted to
+$L<j\le L+M$, with $L+M<N$. The centre remains $N$. In this section put
+\[
+ S_0=RC,\quad W=RC^2,\quad Y=b^N,\quad
+ \sum^\star f(\alpha)=
+ \sum_{\substack{c\le C,\ r\le R\\(cr,b)=1}}\starred_{h(rc^2)}
+ f\!\left(h/(rc^2)+\beta\right).
+\]
+All the estimates with this convention are uniform in the real shift $\beta$.
+
+\paragraph{Two facts from \cite[Lemmas~8.6--8.7]{T}.}
+For $U=b^M$, $L,M\ge0$, $L+M<N$ and every $\delta>0$,
+\begin{equation}\label{eq:outer}
+ \sum^\star P_{L,M;N}(\alpha)^2
+ \ll_{b,\delta} Y^\delta W U^2 (1+S_0/U).
+\end{equation}
+Tuxanidy gives $R^2C^3 U+RC^2U^2 b^{o(N)}$ even with all residues
+and no coprimality restrictions. The first statement of his Lemma~8.6
+assumes $L,M\ge1$. For $L=0,\ M\ge2$ we may bound the first factor by $b$
+and use $L=1$ and length $M-1$. For $M=0,1$ counting terms suffices.
+
+Here is a direct verification for all these lengths. Enlarge the sum
+to all residues and drop the coprimality restriction. The product inside
+the absolute value has $U$ distinct frequencies in $[0,Y^2)$ by the
+ordinary base-$b$ expansion. After squaring, a pair of frequencies with
+difference $z$ contributes only if $rc^2\mid z$, by orthogonality, and
+then has absolute contribution $rc^2\le W$. The diagonal therefore costs
+at most $US_0W$. For $z\ne0$ both $c$ and $r$ divide $|z|$, giving at most
+$\tau(|z|)^2\ll_\delta Y^\delta$ pairs. This proves \eqref{eq:outer}.
+
+For $0\le M\le N$, the part with $M<j<N$ equals
+$\Phi_{N-M}(b^M\alpha)$. In a sum over reduced residues modulo $m=rc^2$,
+multiplication by $b^M$ permutes them, since $(m,b)=1$. The resulting
+shift is $b^M\beta$. This follows from
+$w_{j+M}(N)=b^M w_j(N-M)$ and periodicity. It applies also to subproducts
+and positive powers, and to nonzero classes if we sum over those instead.
+
+\begin{proof}[Proof of \eqref{eq:digit}]
+Split after $M$ places, with $0\le M<N$. Put $J=N-M$, $U=b^M$, $V=b^J$.
+By Cauchy--Schwarz the left side at a given shift is bounded by
+$(\Sigma_1\Sigma_2)^{1/2}$, where $\Sigma_1$ is the left side
+of \eqref{eq:outer} with $L=0$ and
+\[
+ \Sigma_2=
+ \sum_{\substack{c\le C,\ r\le R\\(cr,b)=1}}
+ \starred_{h(rc^2)}\Phi_J(h/(rc^2)+b^M\beta)^2 .
+\]
+Expand the product before taking the absolute value. Its frequencies are
+\[
+ n=\sum_{1\le j<J}a_j w_j(J),\qquad 0\le a_j<b .
+\]
+They belong to $[0,b^{2J})$ and are distinct, since the low and high digit
+positions are disjoint. Thus the coefficients $z_n$ are zero or $e(nb^M\beta)$
+and $\sum|z_n|^2=b^{J-1}\le V$. For $J=1$ this gives just $z_0=1$.
+Each modulus $m$ satisfies $m\le W$ and $\rad m\le S_0$. It occurs at most
+$\tau(m)$ times, since $c\mid m$ and then $r$ is determined. Apply
+\eqref{eq:sieve} with denominator cutoff $\max(2,W)$ and shift of the
+index interval equal to $-1$. As $W\le Y^2$, taking exponent $\delta/4$
+in the sieve and in the divisor bound gives
+\begin{equation}\label{eq:inner}
+ \Sigma_2\ll_{b,\delta}Y^\delta V(V^2+W S_0)
+ =Y^\delta W V^2\left(\frac V W+\frac{S_0}V\right).
+\end{equation}
+In particular we pay for the sieve length only once across all $r$.
+
+Take $U_0=\max(S_0,Y/(S_0\sqrt C))$. Since $1\le U_0\le Y$, choosing
+$M=\min(N-1,\lfloor\log_b U_0\rfloor)$ gives $U_0/b\le U\le U_0$.
+One may also raise $M$ to $1$ if $N\ge2$ at a cost depending only on $b$.
+With the former choice,
+\[
+ 1+S_0/U\le1+b,\qquad V/W\le b/\sqrt C,\qquad
+ S_0/V\le S_0^2/Y+1/\sqrt C .
+\]
+Equations \eqref{eq:outer} and \eqref{eq:inner} now give \eqref{eq:digit}.
+\end{proof}
+
+\section{Reduction to primitive fractions}\label{sec:red}
+We record the reduction in \cite[(114)--(115)]{T}, keeping track of
+multiplicity when $q$ and $d$ have a common factor. Suppose throughout
+this section that $0<\eps<1/4$ and $DQ\le x^{1/4-\eps}$. Define
+\[
+ \Sq_N(k)=\frac1{QD^2}
+ \sum_{\substack{d\sim D,\ q\sim Q\\(dq,m_b)=1}}
+ \sum_{1\le h<qd^2}\Phi_N\!\left(\frac h{qd^2}+\frac k{m_b}\right).
+\]
+
+\paragraph{Incomplete sums.}
+Let $\PP_b^0(y)$ denote the palindromes up to $y$ with an odd number of
+digits. By \cite[Lemma~8.2]{T}, for real $\alpha$ and $y\ge1$,
+\[
+ \left|\sum_{n\in\PP_b^0(y)}e(n\alpha)\right|
+ \le b^2\sum_{0\le L\le(\log_b y)/2}\ \sum_{0\le N\le L}
+ \Phi_N(b^{L-N}\alpha).
+\]
+For completeness, consider a fixed width $2L+1$ and split according to
+the two equal end digits. For each complete slice with $L\ge1$, the
+paired internal digits and the central digit give an absolute value at
+most $b\Phi_L(\alpha)$. There are at most $b$ such slices. At most one
+slice is partial. Removing its ends leaves a shorter palindrome of width
+$2L-1$, now allowing leading zeroes, with frequency $b\alpha$ and a new
+upper cutoff, since its original value was $a(1+b^{2L})+bn'$.
+Iteration down to width one (cost at most $b$) gives the displayed sum.
+The first split excludes the leading digit zero.
+
+An even number of digits forces divisibility by $b+1$, by pairing
+digits modulo $b+1$. Thus on $\PP_b^0(y)$ it suffices to impose the
+unit condition modulo $m_b$. Expand its indicator and the progression
+indicator by finite Fourier inversion. The latter's zero frequency
+cancels the main term, and $1/(qd^2)\le8/(QD^2)$. After the triangle
+inequality the range of $L$ can be enlarged to $(\log_b x)/2$.
+Multiplication by $b^{L-N}$ permutes the nonzero residues modulo $qd^2$
+and takes each shift $k/m_b$ to another shift of that form.
+Consequently
+\[
+ \F(x;D,Q)\ll_b(1+\log x)^2
+ \max_{0\le N\le(\log_b x)/2,\ k\in\Z}\Sq_N(k).
+\]
+The second estimate of \cite[Lemma~8.6]{T}, obtained by applying
+\eqref{eq:outer} with all residues to two halves of the product, gives
+$\Sq_N(k)\ll_{b,\delta}Y^\delta(Y+DQ\sqrt Y)$.
+For $N\le1$ the bound follows by counting terms.
+Below $Y=x^{1/2-\eps}$ both $Y$ and $DQ\sqrt Y$ are $\le x^{1/2-\eps}$.
+Taking $\delta=\eps/4$ and absorbing the logarithms gives the form of
+\cite[(114)]{T} that we need,
+\begin{equation}\label{eq:114}
+ \F(x;D,Q)\ll_{b,\eps}x^{1/2-\eps/2}+
+ (1+\log x)^2\max_{\substack{x^{1/2-\eps}\le b^N\le\sqrt x\\ k\in\Z}}\Sq_N(k).
+\end{equation}
+Empty maxima in bounds for nonnegative sums are taken to be zero.
+
+\paragraph{Multiplicity.}
+For each summand put
+\[
+ g=(h,d),\quad c=d/g,\quad u=h/g,\quad
+ s=(u,qg),\quad r=qg/s,\quad h'=u/s .
+\]
+Then $(u,c)=1$, so $(s,c)=1$ and $(h',rc^2)=1$. Also
+\[
+ \frac h{qd^2}=\frac{h'}{rc^2},\qquad 1\le h'<rc^2,\qquad
+ c\le D,\quad 1<cr\le DQ,\quad (cr,m_b)=1 .
+\]
+In particular $c=1$ is allowed but would force $r>1$.
+For a given $(c,r,h')$ the preimages are specified by $q,g$ with
+$q\sim Q$, $cg\sim D$, $(cgq,m_b)=1$, $r\mid qg$ and $(qg/r,c)=1$.
+Indeed $d=cg$ and $h=g(qg/r)h'$ recover the original gcds.
+Dropping the last coprimality condition gives an upper bound.
+For $j=(g,r)$ we have $j\mid g$ and $r/j\mid q$. Hence the multiplicity
+is at most
+\begin{equation}\label{eq:mult}
+ \sum_{j\mid r}\frac{D}{cj}\frac{Qj}{r}
+ =\frac{DQ}{cr}\tau(r).
+\end{equation}
+The loss here depends on $r$ itself, which will matter for small $r$.
+
+Split $c\le D$ into $c\sim C$ by successive halving from $D$, and, for
+each such $C$, split $r\le2DQ/C$ similarly. There are
+$O((1+\log x)^2)$ pairs of blocks, $C\le D$, $S_0=CR\le2DQ$.
+The contribution of a block to $\Sq_N(k)$ is at most
+\begin{equation}\label{eq:115}
+ \frac4{CDR}\sum_{\substack{c\sim C,\ r\sim R\\cr>1,\ (cr,m_b)=1}}
+ \tau(r)\starred_{h(rc^2)}\Phi_N\!\left(\frac h{rc^2}+\frac k{m_b}\right).
+\end{equation}
+
+\paragraph{The range needed for square-freeness.}
+Suppose $Q\le x^{1/8-\eps}$ and $DQ>x^{1/5-\eps}$. Then $D>x^{3/40}$.
+On the window of \eqref{eq:114}, $S_0/\sqrt Y\le 2x^{-\eps/2}$, so
+$S_0\le Y$ for large $x$. By \eqref{eq:digit} and the divisor bound,
+\eqref{eq:115} is
+\[
+ \ll_{b,\eta}x^{1/2+\eta}
+ \left(\frac C D\frac{S_0}{\sqrt Y}+\frac{C^{3/4}}D\right)
+ \ll_{b,\eta}x^{1/2+\eta}\big(x^{-\eps/2}+x^{-3/160}\big).
+\]
+Here $C^{3/4}/D\le D^{-1/4}$ even at $C=1$.
+Taking $\eta$ small gives a power saving after summation.
+Together with \cite[(107)]{T}, this proves \eqref{eq:full}
+for all $Q$ needed in Theorem~\ref{th:main}.
+
+\section{The full product range}\label{sec:over}
+We finish the proof of Theorem~\ref{th:digits}. To handle small $D$, we
+adapt the doubled-digit method of the public manuscript
+\cite[Sections~3--5]{Pal} to the moduli $rc^2$. We give the argument
+in full. Two overlapping blocks use the ordinary second moment,
+and only the final block needs coefficients with doubled digits.
+
+\begin{lemma}\label{lem:over}
+Let $S_0=RC>1$, $W=RC^2$, $0<\eps<1/4$,
+$v=\lfloor\log_b S_0\rfloor+1$, $t=\lfloor\eps v\rfloor$ and
+$2v+t+1\le N$. For some $\kappa=\kappa(b,\eps)>0$,
+\begin{equation}\label{eq:gain}
+ b^{-N}\sum^\star\Phi_N(\alpha)\ll_{b,\eps} W S_0^{-\kappa}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Normalize each digit factor by $b$, so it belongs to $[0,1]$.
+Keep only the last $2v+t$ factors. The change of variable in
+Section~\ref{sec:digit} reduces the centre to $2v+t+1$ and changes the
+shift. From left to right let $A,H,T,Z$ be the normalized products on
+successive blocks of lengths $v,t,v-t,t$. Using Cauchy--Schwarz twice
+and $H^4\le H^2$ gives
+\begin{equation}\label{eq:twice}
+ \left(\sum^\star AHTZ\right)^4
+ \le \left(\sum^\star A^2\right)^2
+ \left(\sum^\star H^2T^2\right)
+ \left(\sum^\star T^2Z^4\right).
+\end{equation}
+Indeed the remaining sum after the first application is
+$\sum^\star (H^2T)(TZ^2)$.
+Both $A$ and $HT$ use $v$ consecutive places. Since
+$S_0\le b^v\le b S_0$, \eqref{eq:outer} bounds each of their second moments
+by $O_{b,\delta}(W S_0^\delta)$ for every $\delta>0$.
+It matters here that the centre is now $O(1+\log S_0)$.
+
+For $TZ^2$, reduce the centre again, to $v+1$. The product is the
+absolute value of a Fourier polynomial with frequencies
+\[
+ n=\sum_{1\le j\le v} a_j w_j(v+1).
+\]
+At the first $v-t$ places take independent uniform digits, and at the
+last $t$ places take sums of two independent uniform digits, independently
+between places. The coefficient magnitudes are the probabilities of the
+frequencies. Distinct strings of digit \emph{sums} give distinct frequencies.
+Indeed the difference of two strings yields symmetric coefficients
+of absolute value at most $2b-2$. If its evaluation at $b$ vanishes,
+the lowest nonzero coefficient must be divisible by $b$.
+The highest nonzero coefficient equals it by symmetry and has absolute
+value strictly less than $2$, by bounding the lower powers with a
+geometric series. This is impossible.
+
+For a single digit the sum of squared probabilities is $1/b$. For two
+digits the multiplicities increase from $1$ to $b$ and decrease to $1$,
+so the sum of squared probabilities is
+\[
+ \frac{b^2+2\sum_{i=1}^{b-1}i^2}{b^4}
+ =\frac{g_b}{b},\qquad g_b=\frac{2b^2+1}{3b^2}<1 .
+\]
+Thus the energy is $b^{-v}g_b^t$. The frequencies are in $[0,2b^{2v+2})$.
+As $b^{2v}\le b^2S_0^2\le b^2 W S_0$, the sieve and multiplicity argument
+of \eqref{eq:inner} gives
+\[
+ \sum^\star T^2 Z^4\ll_{b,\delta} S_0^\delta W S_0 b^{-v}g_b^t
+ \le S_0^\delta W g_b^t .
+\]
+The fourth root in \eqref{eq:twice} gives the factor $S_0^\delta g_b^{t/4}$.
+As $t\ge\eps\log_b S_0-1$, one can take
+$\delta=\kappa=-\eps\log_b(g_b)/8$.
+\end{proof}
+
+For the rational shifts of \eqref{eq:115} we also need the pointwise
+decay of Col, in the form of \cite[Prop.~6.2]{TP}. We include a proof
+for the precise range used here. Suppose $m>1$, $(m,hm_b)=1$,
+$\alpha=h/m+k/m_b$ and $k\in\Z$. Then
+\begin{equation}\label{eq:col}
+ b^{-N}\Phi_N(\alpha)\ll_b\exp(-c_b N/\log m)
+\end{equation}
+for some $c_b>0$. Write $\|\cdot\|$ for distance to the nearest integer.
+If $\|w_j(N)\alpha\|<1/(2b(b+1))$ on a string of consecutive indices,
+then for each adjacent pair in it,
+\[
+ \|(b^2-1)b^j h/m\|
+ =\|(b w_{j+1}(N)-w_j(N))\alpha\|<1/(2b).
+\]
+We used $j\ge1$. These distances are at least $1/m$ and multiply by
+$b$ at each step as long as they stay in this range.
+Thus every block of $\lceil\log_b m\rceil+2$ places has a digit with
+distance at least $1/(2b(b+1))$. At that digit $\phi_b/b$ is bounded
+away from one by continuity, periodicity and the strict triangle
+inequality away from integers. Disjoint blocks give \eqref{eq:col}.
+
+Now $S_0\le 2x^{1/4-\eps}$ in \eqref{eq:115}. Blocks with $S_0=1$ are empty.
+Throughout the window in \eqref{eq:114}, for sufficiently large $x$,
+\[
+ b^{2v+t+1}\le b^{3+\eps} S_0^{2+\eps}\le x^{1/2-\eps}\le b^N ,
+\]
+since $1/2-\eps-(2+\eps)(1/4-\eps)=3\eps/4+\eps^2>0$.
+Consider the sum in \eqref{eq:115} without $\tau(r)$ or the prefactor,
+divided by $Y W$. By Lemma~\ref{lem:over} it is $\ll S_0^{-\kappa}$.
+By \eqref{eq:col} it is also $\ll S_0\exp(-c_b N/(2\log S_0))$ since
+$m=rc^2\le S_0^2$ and there are at most $WS_0$ terms.
+Take the geometric mean with weight $\kappa/(2+2\kappa)$ on the latter
+bound, and restore $\tau(r)\ll_\kappa S_0^{\kappa/4}$. The result is
+\[
+ \ll_{b,\eps} \exp\left(-\frac{\kappa}{4}\log S_0-
+ c_{b,\eps}\frac{N}{\log S_0}\right)
+ \ll_{b,\eps}\exp(-c'_{b,\eps}\sqrt N)
+\]
+by the arithmetic-geometric mean inequality, with positive constants.
+Finally $W/(CDR)=C/D\le1$, $Y\le\sqrt x$ and $N\gg_b\log x$.
+Summing the blocks in \eqref{eq:115} and applying \eqref{eq:114}
+proves \eqref{eq:full}, since fixed powers of $\log x$ are absorbed
+by reducing $\sigma$.
+
+\section{Square-free weights}\label{sec:end}
+Let $E(Q)$ denote the left side of \eqref{eq:main} with $q\sim Q$
+in place of $q\le Q_0$. Following \cite[(116)--(118)]{T}, put
+\[
+ E(Q,D)=\sum_{\substack{q\sim Q\\(q,m_b)=1}}
+ \sup_{\substack{1\le y\le x\\(a,q)=1}}
+ \sum_{\substack{d\sim D\\(d,qm_b)=1}}
+ \left|\sum_{\substack{n\in\PP_b^*(y)\\ n\equiv a\bmod q\\d^2\mid n}}1
+ -\frac{|\PP_b^*(y)|}{qd^2}\right|.
+\]
+For $n>0$ we have $\mu(n)^2=\sum_{d^2\mid n}\mu(d)$ by prime
+factorization. Each contributing $n$ is coprime to $qm_b$, so the
+same holds for $d$. Absolute convergence gives
+\[
+ \sum_{(d,qm_b)=1}\frac{\mu(d)}{d^2}
+ =\prod_{p\nmid qm_b}(1-p^{-2})=\frac6{\pi^2}S(m_b)S(q).
+\]
+The tail beyond $\sqrt x$ has absolute value at most
+$1/\lfloor\sqrt x\rfloor$. Each palindrome of a given length is
+determined by its first half rounded up, so summing a geometric series
+gives $|\PP_b^*(y)|\ll_b\sqrt x$. Since $\sum_{q\sim Q}1/q\le2$,
+the tail costs $O_b(1)$ over this block. Hence
+\begin{equation}\label{eq:117}
+ E(Q)\ll_b1+(1+\log x)\sup_{1\le D\le\sqrt x} E(Q,D).
+\end{equation}
+Here the partition starts at $D=\sqrt x$ and successively halves $D$
+while $D\ge1$. The last block has $1\le D<2$ and contains $d=1$.
+The same rule from $Q_0$ includes $q=1$ exactly once.
+
+If $(d,q)=1$, the two congruences specify a single residue modulo $qd^2$.
+Taking the supremum separately for every pair and adding the omitted
+nonnegative terms gives $E(Q,D)\le\F(x;D,Q)$. On the other hand, keeping
+the common $a,y$ in each $q$-sum gives
+\[
+ E(Q,D)\le\BB(x;D,Q)+O_b(\sqrt x/D)
+\]
+by summing the main terms. These two bounds use the order of the extrema
+in different ways.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Take $\theta=1/4$ and $0<\eps<\theta/2$.
+Suppose $Q\le x^{\theta/2-\eps}$. If $DQ\le x^{\theta-\eps}$, apply
+\eqref{eq:full}. Otherwise $Q/D<x^{-\eps}$ and $D>x^{\theta/2}$.
+Also $QD\le x$, since $D\le\sqrt x$. By \eqref{eq:tail} with $\eta=\eps/4$,
+\[
+ E(Q,D)\ll_{b,\eps} x^{1/2-\eps/4}+\sqrt x\,x^{-\theta/2}.
+\]
+This is a power saving. Applying \eqref{eq:117} and summing over the
+$O(1+\log x)$ blocks in $q$ proves \eqref{eq:main} with a smaller
+positive $\sigma$. The same proof with $\theta=1/5$ and
+\cite[(107)]{T} in place of \eqref{eq:full} gives $1/10$ using only
+Proposition~\ref{prop:tail} for the new estimate.
+\end{proof}
+
+\subsection*{Scope of the formal verification}
+The accompanying Lean~4.24.0 development starts from the affine statement
+\eqref{eq:affine}, supplied as an explicit premise. It includes the proof
+of Theorem~A from \cite{Rad}. The declarations
+\texttt{progression\_tail} and \texttt{palindrome\_tail} give
+Proposition~\ref{prop:tail}. The two conclusions of
+Theorem~\ref{th:digits} are \texttt{joint\_digits} and
+\texttt{full\_product}.
+For Theorem~\ref{th:main}, \texttt{theorem\_one} expresses the supremum
+over $a\in\Z$ and $y\in\R$ and proves the bound via finite maxima.
+The alternate proof at $1/10$ uses the unconditional
+\texttt{small\_range} of Appendix~\ref{sec:elementary}. The formalization
+proves the digit estimates it uses. The passage from geometric heights
+to \eqref{eq:affine} in Section~\ref{sec:input} is outside its scope.
+
+\clearpage
+\appendix
+\section{A spacing proof of the small product range}\label{sec:elementary}
+We give an independent proof of \cite[Prop.~8.1, (107)]{T}, the
+unconditional estimate for $\F$ when $DQ\le x^{1/5-\eps}$. The
+three-block split is related to \cite[Lemma~8.8]{T}. We use high
+moments twice, on the last block and on the entire string. The second application exploits the spacing between distinct
+reduced fractions even when their denominators differ. Neither requires a large
+sieve for square moduli.
+
+Let $d(\alpha)=\phi_b(\alpha)/b$ and put
+$F_\ell(\alpha)=b^{-\ell}\Phi_{\ell+1}(\alpha)$, the product of $\ell$
+normalized digits with centre $\ell+1$.
+
+\begin{lemma}\label{lem:moment}
+For each $\delta>0$ there is a positive integer $P=P(b,\delta)$
+such that, for $\ell\ge1$, $Z>0$, $\beta\in\R$ and any finite
+$\mathcal X\subset(0,1]$ with distinct points at distance at least $1/Z$,
+\begin{equation}\label{eq:moment}
+ \sum_{\xi\in\mathcal X} F_\ell(\xi+\beta)^P
+ \ll_{b,\delta}(1+Z/b^{2\ell})\,b^{2\delta\ell}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $0<u\le1$ so small that $1+2bu\le b^\delta$.
+Write $[t]=\lfloor t+1/2\rfloor$, and define
+\[
+ a(t)=[bt]-b[t],\qquad
+ c(a)=\begin{cases}1&a=0,\\ u&a\ne0.\end{cases}
+\]
+Then $|a(t)|\le(b+1)/2\le b$ and $a(t)=0$ whenever $\|t\|<1/(2b)$.
+Choose a positive integer $p$ such that $d(t)^p\le u$ for
+$\|t\|\ge1/(2b(b+1))$, possible by continuity as in \eqref{eq:col}.
+For $x,y\in\R$,
+\[
+ (d(x)d(y))^p\le c(a(by-x)).
+\]
+Indeed, if both distances to the nearest integer are below the
+threshold then $\|by-x\|<1/(2b)$, and otherwise one factor suffices.
+
+Let $w_j=w_j(\ell+1)$ and $z=m_b\alpha$. For $1\le j<\ell$,
+\[
+ bw_{j+1}-w_j=m_b b^{j-1},\qquad
+ bw_j-w_{j+1}=m_b b^{2\ell-j}.
+\]
+Apply the digit inequality to $w_j\alpha,w_{j+1}\alpha$ in both orders.
+Each digit occurs at most four times. The exponents of $b$ on the right
+cover $0,\ldots,2\ell-1$ except for $\ell-1,\ell$. Since $d\le1$ and
+$c\ge u$, this gives, including $\ell=1$,
+\[
+ u^2F_\ell(\alpha)^{4p}\le \prod_{i=0}^{2\ell-1}c(a(b^i z)).
+\]
+For $\alpha=\xi+\beta$ there are at most $m_b+1$ possibilities for $[z]$.
+Given $[z]$ and the string of $2\ell$ integers $a(b^i z)$, recursion
+determines $[b^{2\ell}z]$. Thus the corresponding $\xi$ lie in an
+interval of length at most $b^{-2\ell}$, containing at most
+$1+Z/b^{2\ell}$ samples. The sum of these products over all
+strings in $\{-b,\ldots,b\}^{2\ell}$ is $(1+2bu)^{2\ell}$.
+This proves \eqref{eq:moment} with $P=4p$.
+\end{proof}
+
+Resume the notation $S_0=RC$, $W=RC^2$ and $\sum^\star$ of
+Section~\ref{sec:digit}, and write $v=\lfloor\log_b S_0\rfloor+1$,
+$t=\lfloor v/2\rfloor+1$, $\ell=2v+t$.
+We claim that for some $\eta>0$ depending only on $b$,
+\begin{equation}\label{eq:fifth}
+ \sum^\star F_\ell(\alpha)\ll_b W S_0^{-\eta}.
+\end{equation}
+Write $F_\ell=AT$, where $A$ is the product of the first $2v$ normalized
+digits and $T=F_t(b^{2v}\alpha)$. Cauchy--Schwarz on the two blocks of
+length $v$ and \eqref{eq:outer} give
+$\sum^\star A\ll_{b,\eta} W S_0^\eta$ for any $\eta>0$, since
+$b^v\asymp_b S_0$ and $b^{\ell+1}\ll_b S_0^3$.
+
+First apply Lemma~\ref{lem:moment} to the entire product. Distinct reduced
+fractions have spacing at least $W^{-2}$ and each is counted at most
+$\max_{m\le W}\tau(m)\ll_\gamma S_0^\gamma$ times for any $\gamma>0$.
+As $W^2\le S_0^4\le b^{2\ell}\ll_b S_0^6$, we may take $\gamma=1/8$
+and the loss exponent $1/48$ in the lemma to get
+\[
+ \sum^\star F_\ell^P\ll_b S_0^{1/4}.
+\]
+Next set $\delta=1/(8P)$ and apply the lemma with loss exponent $\delta/6$
+to $T$ on each grid modulo $rc^2$, after permuting the numerators as in
+Section~\ref{sec:digit}. Now $Z=rc^2\le W$, $S_0\le b^{2t}\ll_b S_0$.
+For the resulting positive integer $p$,
+\[
+ \sum^\star T^p\ll_b S_0(1+W/S_0) S_0^\delta\ll W S_0^\delta.
+\]
+Finally set $\eta=\delta/p$. Pointwise,
+\[
+ AT\le S_0^{-2\eta} A + S_0^{-2\delta} T^p + S_0^{1/2}(AT)^P .
+\]
+Use the first term if $T\le S_0^{-2\eta}$. Otherwise the second suffices
+if $AT\le S_0^{-4\delta}$, and the third is at least one in the remaining
+case. Summing gives \eqref{eq:fifth}, since $W\ge S_0$ and $\eta\le\delta$.
+
+For $N\ge\ell+1$ discard the initial normalized digits and permute the
+numerators to get \eqref{eq:fifth} also for $F_{N-1}$. In \eqref{eq:115}
+we now have $S_0\le2x^{1/5-\eps}$. Hence
+$b^{\ell+1}\ll_b S_0^{5/2}\ll_b x^{1/2-5\eps/2}\le b^N$
+on the window of \eqref{eq:114}, with the fixed constants absorbed for
+large $x$. The combination with \eqref{eq:col} and the summations at the
+end of Section~\ref{sec:over} apply verbatim with \eqref{eq:fifth}
+in place of \eqref{eq:gain}. This proves (107).
+
+\small\raggedright
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

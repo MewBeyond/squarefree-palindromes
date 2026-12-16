@@ -1,0 +1,13 @@
+*.aux
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+paper/*.log
+work/
+.DS_Store
+Thumbs.db

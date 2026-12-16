@@ -1,0 +1,1277 @@
+Lean 4.24.0 --trust=0 -DwarningAsError=true
+Empty build directory. Source order follows dependencies.
+PASS Radical.Numbers
+PASS Radical.Base
+PASS Radical.Grid
+PASS Radical.Domain
+PASS Radical.Magnitude
+PASS Radical.Rows
+PASS Radical.Plane
+PASS Radical.Basis
+PASS Radical.Mark
+PASS Radical.Scale
+PASS Radical.Fractions
+PASS Radical.Cluster
+PASS Radical.Arcs
+PASS Radical.Tones
+PASS Radical.Parseval
+PASS Radical.Variation
+PASS Radical.Sampling
+PASS Radical.Main
+PASS PalSieve.Basics
+PASS PalSieve.Short
+PASS PalSieve.Mirror
+PASS PalSieve.Windows
+PASS PalSieve.Groups
+PASS PalSieve.Maxima
+PASS PalSieve.Tail
+PASS PalSieve.Population
+PASS PalSieve.Mobius
+PASS PalSieve.Basel
+PASS PalSieve.Euler
+PASS PalSieve.Truncation
+PASS PalSieve.Blocks
+PASS PalSieve.Saving
+PASS PalSieve.Transfer
+PASS PalSieve.Digits
+PASS PalSieve.Strings
+PASS PalSieve.Orthogonal
+PASS PalSieve.Means
+PASS PalSieve.Correlations
+PASS PalSieve.Permutation
+PASS PalSieve.Spectrum
+PASS PalSieve.Coefficients
+PASS PalSieve.Mixture
+PASS PalSieve.Balance
+PASS PalSieve.Joint
+PASS PalSieve.Overlap
+PASS PalSieve.Gain
+PASS PalSieve.Contraction
+PASS PalSieve.Col
+PASS PalSieve.Decay
+PASS PalSieve.Window
+PASS PalSieve.Weighted
+PASS PalSieve.Fibers
+PASS PalSieve.Reduction
+PASS PalSieve.Halving
+PASS PalSieve.Product
+PASS PalSieve.AllDigits
+PASS PalSieve.Frames
+PASS PalSieve.Complete
+PASS PalSieve.OddLengths
+PASS PalSieve.Transform
+PASS PalSieve.Envelope
+PASS PalSieve.Fourier
+PASS PalSieve.Carries
+PASS PalSieve.Packing
+PASS PalSieve.Moments
+PASS PalSieve.Spacing
+PASS PalSieve.ThreeRanges
+PASS PalSieve.Fifth
+PASS PalSieve.Interfaces
+PASS PalSieve.Suprema
+PASS PalSieve.Ranges
+PASS PalSieve.Dense
+PASS PalSieve.Counterexample
+PASS PalSieve.Conventions
+--- Check.lean ---
+def RadicalSieve.TruncatedVojtaMovingTargets : Prop :=
+∀ (m : ℕ),
+  4 ≤ m →
+    ∃ C F,
+      F ≠ 0 ∧
+        ∀ (x y : ℤ) (s t : Fin m → ℤ),
+          x.gcd y = 1 →
+            x ≠ 0 →
+              y ≠ 0 →
+                (∀ (j : Fin m), (s j).gcd (t j) = 1 ∧ t j ≠ 0 ∧ x * t j - y * s j ≠ 0) →
+                  (MvPolynomial.eval (RadicalSieve.coords (↑x / ↑y) fun j => ↑(s j) / ↑(t j))) F ≠ 0 →
+                    (↑m - 1 / ↑m) * Real.log (RadicalSieve.ht x y) ≤
+                      Real.log ↑(RadicalSieve.rad (x * y * ∏ j, (x * t j - y * s j)).natAbs) +
+                          (1 + 1 / ↑m) * ∑ j, Real.log (RadicalSieve.ht (s j) (t j)) +
+                        C
+def PalSieve.RadicalEstimate : Prop :=
+∀ (ε : ℝ),
+  0 < ε →
+    ∃ K,
+      0 < K ∧
+        ∀ (B R : ℝ),
+          2 ≤ B →
+            1 ≤ R →
+              ∀ (M : ℤ) (N : ℕ),
+                0 < N →
+                  ∀ (z : ℤ → ℂ),
+                    ∑ m ∈ RadicalSieve.denominators B R, RadicalSieve.modulusSum M N z m ≤
+                      K * (↑N + B ^ (1 + ε) * R) * RadicalSieve.energy M N z
+def PalSieve.mb : ℕ → ℕ :=
+fun b => b ^ 3 - b
+def PalSieve.Pal : ℕ → ℕ → Prop :=
+fun b n => ∀ j ≤ Nat.log b n, n / b ^ j % b = n / b ^ (Nat.log b n - j) % b
+def PalSieve.pals : ℕ → ℕ → Finset ℕ :=
+fun b y => {n ∈ Finset.Icc 1 y | PalSieve.Pal b n ∧ n.Coprime (PalSieve.mb b)}
+def PalSieve.S : ℕ → ℝ :=
+fun n => ∏ p ∈ n.primeFactors, PalSieve.localFactor p
+def PalSieve.units : ℕ → Finset ℕ → Finset ℕ :=
+fun m s => {q ∈ s | q.Coprime m}
+def PalSieve.block : ℝ → Finset ℕ :=
+fun D => {d ∈ PalSieve.upto D | D < 2 * ↑d}
+@[reducible] def PalSieve.band : ℕ → ℝ → Finset ℕ :=
+fun m X => PalSieve.units m (PalSieve.block X)
+def PalSieve.upto : ℝ → Finset ℕ :=
+fun X => Finset.Icc 1 ⌊X⌋₊
+@[reducible] def PalSieve.cut : ℕ → ℝ → Finset ℕ :=
+fun m X => PalSieve.units m (PalSieve.upto X)
+def PalSieve.sqDivs : ℝ → ℤ → Finset ℕ :=
+fun D z => {d ∈ PalSieve.block D | z ≠ 0 ∧ d ^ 2 ∣ z.natAbs}
+def PalSieve.sqTail : ℕ → ℝ → ℝ → ℝ → ℝ :=
+fun b x Q D =>
+  ∑ q ∈ PalSieve.band (PalSieve.mb b) Q,
+    PalSieve.maxUnit x q fun a y => ∑ d ∈ PalSieve.band (q * PalSieve.mb b) D, PalSieve.sqIn b y q a d
+def PalSieve.squarefreeCount : ℕ → ℕ → ℕ → ℕ → ℝ :=
+fun b y q a => ∑ n ∈ PalSieve.members b y q a, PalSieve.mu n ^ 2
+def PalSieve.squareError : ℕ → ℕ → ℤ → ℝ → ℝ :=
+fun b q a y =>
+  |∑ n ∈ PalSieve.residueAt b q a y, ↑(ArithmeticFunction.moebius n) ^ 2 -
+      6 * PalSieve.S (PalSieve.mb b) * PalSieve.S q / (Real.pi ^ 2 * ↑q) * ↑(PalSieve.palsAt b y).card|
+def PalSieve.bias : ℕ → ℕ → ℕ → ℕ → ℝ :=
+fun b y q a =>
+  |PalSieve.squarefreeCount b y q a -
+      6 * PalSieve.S (PalSieve.mb b) * PalSieve.S q / (Real.pi ^ 2 * ↑q) * PalSieve.pop b y|
+def PalSieve.distribution : ℕ → ℝ → ℝ → ℝ :=
+fun b x Q => ∑ q ∈ PalSieve.cut (PalSieve.mb b) Q, PalSieve.maxUnit x q fun a y => PalSieve.bias b y q a
+def PalSieve.unweighted : ℕ → ℝ → ℝ → ℝ → ℝ :=
+fun b x D Q => ∑ d ∈ PalSieve.band (PalSieve.mb b) D, ∑ q ∈ PalSieve.band (PalSieve.mb b) Q, PalSieve.pairError b x q d
+def PalSieve.pairError : ℕ → ℝ → ℕ → ℕ → ℝ :=
+fun b x q d =>
+  PalSieve.maxAll x (q * d ^ 2) fun a y => |PalSieve.classCount b y (q * d ^ 2) a - PalSieve.pop b y / (↑q * ↑d ^ 2)|
+def PalSieve.digit : ℕ → ℝ → ℝ :=
+fun b x => ‖PalSieve.digitSum b x‖ / ↑b
+def PalSieve.Phi : ℕ → ℕ → ℝ → ℝ :=
+fun b N x => ↑b ^ (N - 1) * PalSieve.whole b N x
+def PalSieve.seg : ℕ → ℕ → ℕ → ℕ → ℝ → ℝ :=
+fun b N L M x => ∏ i ∈ Finset.range M, PalSieve.digit b (↑(PalSieve.weight b N (L + i + 1)) * x)
+def PalSieve.joint : ℕ → ℝ → ℝ → ℝ → (ℝ → ℝ) → ℝ :=
+fun b C R β f => PalSieve.mean (PalSieve.unitPairs b C R) RadicalSieve.reduced β f
+def PalSieve.raw : ℕ → ℝ → ℝ → ℝ → (ℝ → ℝ) → ℝ :=
+fun b D Q β f => (∑ e ∈ PalSieve.source b D Q, f (PalSieve.fraction e + β)) / (Q * D ^ 2)
+def PalSieve.windowMax : ℕ → ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun b x D Q ε =>
+  PalSieve.peak (PalSieve.centres b x ε ×ˢ Finset.range (PalSieve.mb b)) fun p =>
+    PalSieve.raw b D Q (PalSieve.shift b ↑p.2) (PalSieve.Phi b p.1)
+def PalSieve.MediumFourier : ℕ → Prop :=
+fun b =>
+  ∀ (ε : ℝ),
+    0 < ε →
+      ε < 1 / 4 →
+        ∃ K,
+          0 < K ∧
+            ∀ (x D Q : ℝ),
+              2 ≤ x →
+                1 ≤ D →
+                  1 ≤ Q →
+                    D * Q ≤ x ^ (1 / 4 - ε) →
+                      ∀ (A : ℝ),
+                        0 ≤ A →
+                          (∀ (N : ℕ) (k : ℤ),
+                              x ^ (1 / 2 - ε) ≤ ↑b ^ N →
+                                ↑b ^ N ≤ √x → PalSieve.raw b D Q (PalSieve.shift b k) (PalSieve.Phi b N) ≤ A) →
+                            PalSieve.unweighted b x D Q ≤ K * (x ^ (1 / 2 - ε / 2) + PalSieve.logs x ^ 2 * A)
+def PalSieve.OuterEstimate : ℕ → Prop :=
+fun b =>
+  ∀ (δ : ℝ),
+    0 < δ →
+      ∃ K,
+        0 < K ∧
+          ∀ (C R β : ℝ) (N L M : ℕ),
+            1 ≤ C →
+              1 ≤ R →
+                L + M < N →
+                  (PalSieve.full C R β fun x => PalSieve.seg b N L M x ^ 2) ≤
+                    R * C ^ 2 * (R * C / ↑b ^ M + K * (↑b ^ N) ^ δ)
+structure PalSieve.TuxanidyInputs (b : ℕ) : Prop
+number of parameters: 1
+fields:
+  PalSieve.TuxanidyInputs.small_range : PalSieve.ProductLevel b (1 / 5)
+  PalSieve.TuxanidyInputs.medium_fourier : PalSieve.MediumFourier b
+  PalSieve.TuxanidyInputs.lemma_8_6 : PalSieve.OuterEstimate b
+constructor:
+  PalSieve.TuxanidyInputs.mk {b : ℕ} (small_range : PalSieve.ProductLevel b (1 / 5))
+    (medium_fourier : PalSieve.MediumFourier b) (lemma_8_6 : PalSieve.OuterEstimate b) : PalSieve.TuxanidyInputs b
+def PalSieve.ProductLevel : ℕ → ℝ → Prop :=
+fun b θ =>
+  ∀ (ε : ℝ),
+    0 < ε →
+      ε < θ →
+        ∃ σ K,
+          0 < σ ∧
+            0 < K ∧
+              ∀ (x D Q : ℝ),
+                2 ≤ x → 1 ≤ D → 1 ≤ Q → D * Q ≤ x ^ (θ - ε) → PalSieve.unweighted b x D Q ≤ K * PalSieve.target σ x
+def PalSieve.ProductWithConstant : ℕ → ℝ → Prop :=
+fun b θ =>
+  ∀ (ε A : ℝ),
+    0 < ε →
+      0 < A →
+        ∃ σ K,
+          0 < σ ∧
+            0 < K ∧
+              ∀ (x D Q : ℝ),
+                1 ≤ x →
+                  1 ≤ D →
+                    1 ≤ Q →
+                      D * Q ≤ A * x ^ (θ - ε) →
+                        ∑ d ∈ PalSieve.band (PalSieve.mb b) D,
+                            ∑ q ∈ PalSieve.band (PalSieve.mb b) Q, PalSieve.plainSup b (q * d ^ 2) x ≤
+                          K * PalSieve.target σ x
+def PalSieve.SquarefreeLevel : ℕ → ℝ → Prop :=
+fun b θ =>
+  ∀ (ε : ℝ),
+    0 < ε →
+      ε < θ →
+        ∃ σ K,
+          0 < σ ∧
+            0 < K ∧ ∀ (x Q : ℝ), 2 ≤ x → 1 ≤ Q → Q ≤ x ^ (θ - ε) → PalSieve.distribution b x Q ≤ K * PalSieve.target σ x
+RadicalSieve.exceptional_height {m : ℕ} {F : MvPolynomial (Fin (m + 1)) ℚ} (hF : F ≠ 0) :
+  ∃ M,
+    1 ≤ M ∧
+      ∀ (x y : ℤ),
+        x.gcd y = 1 → y ≠ 0 → M < RadicalSieve.ht x y → ∃ u, (MvPolynomial.eval (RadicalSieve.coords (↑x / ↑y) u)) F ≠ 0
+'RadicalSieve.exceptional_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.grid_bound {m : ℕ} (F : MvPolynomial (Fin (m + 1)) ℚ) (a : ℚ) (S : Finset ℚ)
+  (hn : ∃ u, (MvPolynomial.eval (RadicalSieve.coords a u)) F ≠ 0)
+  (hz : ∀ (u : Fin m → ℚ), (∀ (j : Fin m), u j ∈ S) → (MvPolynomial.eval (RadicalSieve.coords a u)) F = 0) :
+  S.card ≤ F.totalDegree
+'RadicalSieve.grid_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.admissible_unbounded {m : ℕ} (F : MvPolynomial (Fin (m + 1)) ℚ) (hF : F ≠ 0) (A : ℝ) :
+  ∃ x y s t,
+    A < RadicalSieve.ht x y ∧
+      x.gcd y = 1 ∧
+        x ≠ 0 ∧
+          y ≠ 0 ∧
+            (∀ (j : Fin m), (s j).gcd (t j) = 1 ∧ t j ≠ 0 ∧ x * t j - y * s j ≠ 0) ∧
+              (MvPolynomial.eval (RadicalSieve.coords (↑x / ↑y) fun j => ↑(s j) / ↑(t j))) F ≠ 0
+'RadicalSieve.admissible_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.moving_contradiction {m : ℕ} {l W H P R C : ℝ} (hl : 0 < l) (hm : 20 + 20 / l < ↑m) (hw : 1 < W)
+  (hc : Real.exp (C / 13) < W) (hp : 1 ≤ P) (hr : 1 ≤ R) (hlo : P * R * W ^ l ≤ H) (hhi : H ≤ W ^ 2) (hphi : P ≤ W ^ 2)
+  (hv : (↑m - 1 / ↑m) * Real.log H ≤ 2 * Real.log H + ↑m * Real.log R + (1 + 1 / ↑m) * (↑m * Real.log P) + C) : False
+'RadicalSieve.moving_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.Separate.finite_targets {ι : Type} {s : Finset ι} {a b : ι → ℤ} (sep : RadicalSieve.Separate s a b) :
+  s.card ≤ (Finset.image (fun i => -↑(b i) / ↑(a i)) ({i ∈ s | a i ≠ 0})).card + 1
+'RadicalSieve.Separate.finite_targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.moving_target_rows (hV : RadicalSieve.TruncatedVojtaMovingTargets) {l : ℝ} (hl : 0 < l) :
+  ∃ K,
+    ∀ {ι : Type} (s : Finset ι) (a b : ι → ℤ) (x y : ℤ) (W P R : ℝ),
+      1 ≤ W →
+        1 ≤ P →
+          1 ≤ R →
+            x.gcd y = 1 →
+              RadicalSieve.ht x y ≤ W ^ 2 →
+                P ≤ W ^ 2 →
+                  P * R * W ^ l ≤ RadicalSieve.ht x y →
+                    RadicalSieve.Separate s a b → (∀ i ∈ s, RadicalSieve.GoodRow x y P R (a i) (b i)) → s.card ≤ K
+'RadicalSieve.moving_target_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.Plane.basis_exists (θ D : ℝ) (hD : 1 ≤ D) : Nonempty (RadicalSieve.Plane.Basis θ D)
+'RadicalSieve.Plane.basis_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.critical_count (hV : RadicalSieve.TruncatedVojtaMovingTargets) {ε : ℝ} (hε : 0 < ε) :
+  ∃ K,
+    1 ≤ K ∧
+      ∀ (B R θ D : ℝ),
+        2 ≤ B →
+          1 ≤ R →
+            RadicalSieve.scaleBound B R ε ≤ D →
+              ∀ (s : Finset RadicalSieve.Frac),
+                (∀ w ∈ s, RadicalSieve.Valid B R w) →
+                  (∀ w ∈ s, RadicalSieve.Hit θ D (RadicalSieve.point w)) → s.card ≤ K
+'RadicalSieve.critical_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.cover_arc {a D w : ℝ} {N : ℕ} (hd : 0 < D) (hw : RadicalSieve.OnArc a (1 / ↑N) w) :
+  ∃ i ∈ Finset.range (⌊D / ↑N⌋₊ + 1), RadicalSieve.Hit (a + ↑i / D) D w
+'RadicalSieve.cover_arc' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.wave_integral (N : ℕ) (c : ℕ → ℂ) :
+  ∫ (w : ℝ) in 0..1, ‖RadicalSieve.wave N c w‖ ^ 2 = RadicalSieve.mass N c
+'RadicalSieve.wave_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.gallagher_sampling {N : ℕ} (hn : 0 < N) {ι : Type} (s : Finset ι) (X : ι → ℝ)
+  (hx : ∀ w ∈ s, X w ∈ Set.Ioc 0 1) {L : ℝ} (hl : 0 ≤ L)
+  (hcount : ∀ (a : ℝ), ∀ t ⊆ s, (∀ i ∈ t, RadicalSieve.OnArc a (1 / ↑N) (X i)) → ↑t.card ≤ L) (M : ℤ) (z : ℤ → ℂ) :
+  ∑ w ∈ s, ‖RadicalSieve.signal M N z (X w)‖ ^ 2 ≤ (1 + 4 * Real.pi) * ↑N * L * RadicalSieve.energy M N z
+'RadicalSieve.gallagher_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+RadicalSieve.radical_large_sieve (hV : RadicalSieve.TruncatedVojtaMovingTargets) (ε : ℝ) (hε : 0 < ε) :
+  ∃ C,
+    0 < C ∧
+      ∀ (B R : ℝ),
+        2 ≤ B →
+          1 ≤ R →
+            ∀ (M : ℤ) (N : ℕ),
+              0 < N →
+                ∀ (z : ℤ → ℂ),
+                  ∑ b ∈ RadicalSieve.denominators B R, RadicalSieve.modulusSum M N z b ≤
+                    C * (↑N + B ^ (1 + ε) * R) * RadicalSieve.energy M N z
+'RadicalSieve.radical_large_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.mem_block {D : ℝ} {d : ℕ} : d ∈ PalSieve.block D ↔ 0 < d ∧ ↑d ≤ D ∧ D < 2 * ↑d
+'PalSieve.mem_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.divisor_bound {δ : ℝ} (hδ : 0 < δ) : ∃ K, 0 < K ∧ ∀ (n : ℕ), n ≠ 0 → PalSieve.tau n ≤ K * ↑n ^ δ
+'PalSieve.divisor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.rad_mul_square {d m : ℕ} (h : d ^ 2 ∣ m) : RadicalSieve.rad m * d ≤ m
+'PalSieve.rad_mul_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.small_rad {D T : ℝ} (hd : 0 < D) {z : ℤ} (hz : |↑z| ≤ T) (h : (PalSieve.sqDivs D z).Nonempty) :
+  z ≠ 0 ∧ 1 ≤ 2 * T / D ∧ ↑(RadicalSieve.rad z.natAbs) ≤ 2 * T / D
+'PalSieve.small_rad' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.short_positions (hV : RadicalSieve.TruncatedVojtaMovingTargets) {l : ℝ} (hl : 0 < l) :
+  ∃ K,
+    ∀ (D W P : ℝ) (u A : ℤ) (s : Finset ℕ),
+      0 < D →
+        1 ≤ W →
+          1 ≤ P →
+            P ≤ W ^ 2 →
+              P * 2 * W ^ l ≤ D →
+                u.gcd A = 1 →
+                  |↑A| ≤ W ^ 2 →
+                    (∀ t ∈ s, |↑(PalSieve.ap u A t)| ≤ W ^ 2) →
+                      (∀ i ∈ s, ∀ j ∈ s, |↑(↑i - ↑j)| ≤ P) →
+                        (∀ i ∈ s, (PalSieve.sqDivs D (PalSieve.ap u A i)).Nonempty) → s.card ≤ K
+'PalSieve.short_positions' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.step_le {H : ℕ} {Z : ℝ} {u A : ℤ} (hH : 1 < H) (h : ∀ t ∈ Finset.range H, |↑(PalSieve.ap u A t)| ≤ Z) :
+  |↑A| ≤ 2 * Z
+'PalSieve.step_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.short_count (hV : RadicalSieve.TruncatedVojtaMovingTargets) {l : ℝ} (hl : 0 < l) :
+  ∃ K,
+    1 ≤ K ∧
+      ∀ (D W P : ℝ) (u A : ℤ) (H : ℕ),
+        0 < D →
+          1 ≤ W →
+            0 < P →
+              P ≤ W ^ 2 →
+                P * 2 * W ^ l ≤ D →
+                  u.gcd A = 1 →
+                    (∀ t ∈ Finset.range H, 2 * |↑(PalSieve.ap u A t)| ≤ W ^ 2) →
+                      ↑{i ∈ Finset.range H | (PalSieve.sqDivs D (PalSieve.ap u A i)).Nonempty}.card ≤ K * (1 + ↑H / P)
+'PalSieve.short_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.progression_tail (hV : RadicalSieve.TruncatedVojtaMovingTargets) {C η : ℝ} (hc : 1 ≤ C) (he : 0 < η) :
+  ∃ B,
+    0 < B ∧
+      ∀ (X D : ℝ) (u A : ℤ) (H : ℕ),
+        2 ≤ X →
+          1 ≤ D →
+            D ≤ X ^ (2 * C) →
+              u.gcd A = 1 →
+                (∀ t ∈ Finset.range H, |↑(PalSieve.ap u A t)| ≤ X ^ C) →
+                  ∑ t ∈ Finset.range H, PalSieve.sqCount D (PalSieve.ap u A t) ≤ B * X ^ η * (1 + ↑H / D)
+'PalSieve.progression_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.reflect_prefix {b n m L k : ℕ} (hb : 2 ≤ b) (hn : PalSieve.Pal b n) (hm : PalSieve.Pal b m)
+  (hln : Nat.log b n = L) (hlm : Nat.log b m = L) (hk : k ≤ L + 1) (he : n ≡ m [MOD b ^ k]) :
+  n / b ^ (L + 1 - k) = m / b ^ (L + 1 - k)
+'PalSieve.reflect_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.mirror_gap {b n m L k : ℕ} (hb : 2 ≤ b) (hn0 : 0 < n) (hn : PalSieve.Pal b n) (hm : PalSieve.Pal b m)
+  (hln : Nat.log b n = L) (hlm : Nat.log b m = L) (he : n ≡ m [MOD b ^ k]) : (m - n) * b ^ k ≤ b * n
+'PalSieve.mirror_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.overlap_unique {b n m L k : ℕ} (hb : 2 ≤ b) (hn : PalSieve.Pal b n) (hm : PalSieve.Pal b m)
+  (hln : Nat.log b n = L) (hlm : Nat.log b m = L) (he : n ≡ m [MOD b ^ k]) (hover : L < 2 * k) : n = m
+'PalSieve.overlap_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.member_unit {b y q a n k : ℕ} (hn : n ∈ PalSieve.members b y q a) (ha : a.Coprime q) : n.Coprime (q * b ^ k)
+'PalSieve.member_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.card_levels {b : ℕ} (hb : 2 ≤ b) {x : ℝ} (hx : 1 ≤ x) : ↑(PalSieve.levels b x).card ≤ 2 * PalSieve.logs x
+'PalSieve.card_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.sum_dyadic {x : ℝ} {f : ℕ → ℝ} {K : ℝ} (hx : 1 ≤ x) (hf : ∀ (i : ℕ), 0 ≤ f i) (hk : 0 ≤ K)
+  (h : ∀ (D : ℝ), 1 ≤ D → D ≤ x → ∑ n ∈ PalSieve.block D, f n ≤ K) :
+  ∑ n ∈ PalSieve.upto x, f n ≤ 2 * PalSieve.logs x * K
+'PalSieve.sum_dyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.covered_ap {A u v : ℕ} (hA : 0 < A) (s : Finset ℕ) (hmin : ∀ n ∈ s, u ≤ n) (hmax : ∀ n ∈ s, n ≤ v)
+  (he : ∀ n ∈ s, u ≡ n [MOD A]) (h : ℕ) (hv : v = u + A * h) (D : ℝ) :
+  ∑ n ∈ s, PalSieve.sqCount D ↑n ≤ ∑ t ∈ Finset.range (h + 1), PalSieve.sqCount D (PalSieve.ap (↑u) (↑A) t)
+'PalSieve.covered_ap' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.quasi_span {b y q a k L r : ℕ} (hb : 2 ≤ b) (hq : q.Coprime (PalSieve.mb b)) {u v : ℕ}
+  (hu : u ∈ PalSieve.quasi b y q a k L r) (hv : v ∈ PalSieve.quasi b y q a k L r) :
+  u ≡ v [MOD q * b ^ k] ∧ (v - u) * b ^ k ≤ b * u
+'PalSieve.quasi_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.quasi_bound (hV : RadicalSieve.TruncatedVojtaMovingTargets) {η : ℝ} (he : 0 < η) {b : ℕ} (hb : 2 ≤ b) :
+  ∃ K,
+    0 < K ∧
+      ∀ (x Q D : ℝ) (y q a k L r : ℕ),
+        2 ≤ x →
+          1 ≤ Q →
+            1 ≤ D →
+              D ≤ x ^ 2 →
+                ↑y ≤ x →
+                  q ∈ PalSieve.block Q →
+                    q.Coprime (PalSieve.mb b) →
+                      a.Coprime q →
+                        √(x / (Q * D)) ≤ ↑b ^ k * ↑b →
+                          ∑ n ∈ PalSieve.quasi b y q a k L r, PalSieve.sqCount D ↑n ≤ K * x ^ η
+'PalSieve.quasi_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.members_bound (hV : RadicalSieve.TruncatedVojtaMovingTargets) {η : ℝ} (he : 0 < η) {b : ℕ} (hb : 2 ≤ b) :
+  ∃ K,
+    0 < K ∧
+      ∀ (x Q D : ℝ) (y q a : ℕ),
+        2 ≤ x →
+          1 ≤ Q →
+            1 ≤ D →
+              D ≤ x ^ 2 →
+                ↑y ≤ x →
+                  q ∈ PalSieve.block Q →
+                    q.Coprime (PalSieve.mb b) →
+                      a.Coprime q →
+                        ∑ n ∈ PalSieve.members b y q a, PalSieve.sqCount D ↑n ≤ K * x ^ η * (1 + √(x / (Q * D)))
+'PalSieve.members_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.rep_facts (a : ℤ) {q : ℕ} (hq : 0 < q) :
+  PalSieve.representative a q < q ∧
+    (PalSieve.representative a q).gcd q = a.gcd ↑q ∧
+      ∀ (n : ℕ), n ≡ PalSieve.representative a q [MOD q] ↔ ↑n % ↑q = a % ↑q
+'PalSieve.rep_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.floor_endpoint {y x : ℝ} (hy : 1 ≤ y) (hx : y ≤ x) : ⌊y⌋₊ ∈ PalSieve.upto x
+'PalSieve.floor_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.palindrome_tail (hV : RadicalSieve.TruncatedVojtaMovingTargets) {η : ℝ} (he : 0 < η) {b : ℕ} (hb : 2 ≤ b) :
+  ∃ K, 0 < K ∧ ∀ (x Q D : ℝ), 2 ≤ x → 1 ≤ Q → 1 ≤ D → D ≤ √x → PalSieve.sqTail b x Q D ≤ K * x ^ η * (Q + √(x * Q / D))
+'PalSieve.palindrome_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.palindrome_tail_product (hV : RadicalSieve.TruncatedVojtaMovingTargets) {η : ℝ} (he : 0 < η) {b : ℕ}
+  (hb : 2 ≤ b) :
+  ∃ K,
+    0 < K ∧
+      ∀ (x Q D : ℝ),
+        2 ≤ x → 1 ≤ Q → 1 ≤ D → D ≤ √x → Q * D ≤ x → PalSieve.sqTail b x Q D ≤ K * x ^ (1 / 2 + η) * √(Q / D)
+'PalSieve.palindrome_tail_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.population {b y : ℕ} {x : ℝ} (hb : 2 ≤ b) (hx : 1 ≤ x) (hy : ↑y ≤ x) : PalSieve.pop b y ≤ 4 * ↑b * √x
+'PalSieve.population' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.mu_sq (n : ℕ) : PalSieve.mu n ^ 2 = if Squarefree n then 1 else 0
+'PalSieve.mu_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.root_factor {n : ℕ} (hn : n ≠ 0) : ∃ g, g ≠ 0 ∧ (∀ (d : ℕ), d ^ 2 ∣ n ↔ d ∣ g) ∧ (Squarefree n ↔ g = 1)
+'PalSieve.root_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.mu_inversion {n m : ℕ} {x : ℝ} (hn : 0 < n) (hnx : ↑n ≤ x) (hm : n.Coprime m) :
+  PalSieve.mu n ^ 2 = ∑ d ∈ PalSieve.cut m √x with d ^ 2 ∣ n, PalSieve.mu d
+'PalSieve.mu_inversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.squarefree_expand {b y q a : ℕ} {x : ℝ} (hy : ↑y ≤ x) (ha : a.Coprime q) :
+  PalSieve.squarefreeCount b y q a = ∑ d ∈ PalSieve.cut (q * PalSieve.mb b) √x, PalSieve.mu d * PalSieve.sqIn b y q a d
+'PalSieve.squarefree_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.mobius_basel : ∑' (n : ℕ), PalSieve.mterm n = 6 / Real.pi ^ 2
+'PalSieve.mobius_basel' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.euler_finite (s : Finset ℕ) (hs : ∀ l ∈ s, Nat.Prime l) :
+  ∑' (n : ℕ), PalSieve.omitPrimes s n = 6 / Real.pi ^ 2 * ∏ p ∈ s, PalSieve.localFactor p
+'PalSieve.euler_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.euler_value {q m : ℕ} (hq : q ≠ 0) (hm : m ≠ 0) (hg : q.Coprime m) :
+  ∑' (n : ℕ), PalSieve.omitPrimes (q * m).primeFactors n = 6 * PalSieve.S m * PalSieve.S q / Real.pi ^ 2
+'PalSieve.euler_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.euler_truncation {q m : ℕ} {U : ℝ} (hu : 1 ≤ U) (hq : 0 < q) (hm : 0 < m) (hg : q.Coprime m) :
+  |6 * PalSieve.S m * PalSieve.S q / Real.pi ^ 2 - ∑ n ∈ PalSieve.cut (q * m) U, PalSieve.mterm n| ≤ 2 / U
+'PalSieve.euler_truncation' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.main_term_tail {b y q : ℕ} {x : ℝ} (hb : 2 ≤ b) (hx : 1 ≤ x) (hy : ↑y ≤ x) (hq : 0 < q)
+  (hg : q.Coprime (PalSieve.mb b)) :
+  |PalSieve.pop b y / ↑q * ∑ d ∈ PalSieve.cut (q * PalSieve.mb b) √x, PalSieve.mterm d -
+        6 * PalSieve.S (PalSieve.mb b) * PalSieve.S q / (Real.pi ^ 2 * ↑q) * PalSieve.pop b y| ≤
+    8 * ↑b / ↑q
+'PalSieve.main_term_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.bias_bound {b y a q : ℕ} {x : ℝ} (hb : 2 ≤ b) (hx : 1 ≤ x) (hy : ↑y ≤ x) (hq : 0 < q)
+  (hg : q.Coprime (PalSieve.mb b)) (ha : a.Coprime q) :
+  PalSieve.bias b y q a ≤ ∑ d ∈ PalSieve.cut (q * PalSieve.mb b) √x, PalSieve.termError b y q a d + 8 * ↑b / ↑q
+'PalSieve.bias_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.square_crt (b y a : ℕ) {q d : ℕ} (hqd : q.Coprime d) :
+  PalSieve.sqIn b y q a d = PalSieve.classCount b y (q * d ^ 2) ↑(Nat.chineseRemainder ⋯ a 0)
+'PalSieve.square_crt' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.pair_to_fourier (b : ℕ) (x Q D : ℝ) : PalSieve.pairBlock b x Q D ≤ PalSieve.unweighted b x D Q
+'PalSieve.pair_to_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.band_main {b q y : ℕ} {x Q D : ℝ} (hb : 2 ≤ b) (hx : 1 ≤ x) (hy : ↑y ≤ x) (hQ : 0 < Q) (hD : 0 < D)
+  (hq : q ∈ PalSieve.block Q) :
+  ∑ d ∈ PalSieve.band (q * PalSieve.mb b) D, PalSieve.pop b y / (↑q * ↑d ^ 2) ≤ 32 * ↑b * √x / (Q * D)
+'PalSieve.band_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.pair_to_tail {b : ℕ} {x Q D : ℝ} (hb : 2 ≤ b) (hx : 1 ≤ x) (hQ : 0 < Q) (hD : 0 < D) :
+  PalSieve.pairBlock b x Q D ≤ PalSieve.sqTail b x Q D + 32 * ↑b * √x / D
+'PalSieve.pair_to_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.bias_blocks {b q : ℕ} {x : ℝ} (hb : 2 ≤ b) (hx : 1 ≤ x) (hq : 0 < q) (hg : q.Coprime (PalSieve.mb b)) :
+  (PalSieve.maxUnit x q fun a y => PalSieve.bias b y q a) ≤
+    ∑ i ∈ PalSieve.levels 2 √x, PalSieve.localBlock b x q (PalSieve.width (√x) i) + 8 * ↑b / ↑q
+'PalSieve.bias_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.distribution_blocks {b : ℕ} {x Q M : ℝ} (hb : 2 ≤ b) (hx : 1 ≤ x) (hq : 1 ≤ Q) (hm : 0 ≤ M)
+  (hu : ∀ (R D : ℝ), 1 ≤ R → R ≤ Q → 1 ≤ D → D ≤ √x → PalSieve.pairBlock b x R D ≤ M) :
+  PalSieve.distribution b x Q ≤ 2 * PalSieve.logs Q * (2 * PalSieve.logs x * M + 16 * ↑b)
+'PalSieve.distribution_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.absorb_logs (k : ℕ) {σ : ℝ} (hs : 0 < σ) :
+  ∃ K, 0 < K ∧ ∀ (x : ℝ), 1 ≤ x → PalSieve.logs x ^ k * PalSieve.target σ x ≤ K * PalSieve.target (σ / 2) x
+'PalSieve.absorb_logs' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.large_square {θ ε x D Q : ℝ} (hx : 1 ≤ x) (hd : 1 ≤ D) (hq : Q ≤ x ^ (θ / 2 - ε)) (h : x ^ (θ - ε) < D * Q) :
+  x ^ (θ / 2) < D ∧ √(Q / D) ≤ x ^ (-ε / 2)
+'PalSieve.large_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.complement_cost {x Q D K θ ε : ℝ} {b : ℕ} (hb : 2 ≤ b) (hx : 1 ≤ x) (hd : 1 ≤ D) (hq : 1 ≤ Q) (hk : 0 < K)
+  (he : 0 < ε) (he' : ε < θ / 2) (hQ : Q ≤ x ^ (θ / 2 - ε)) (h : x ^ (θ - ε) < D * Q)
+  (htail : PalSieve.sqTail b x Q D ≤ K * x ^ (1 / 2 + ε / 4) * √(Q / D)) :
+  PalSieve.pairBlock b x Q D ≤ (K + 32 * ↑b) * x ^ (1 / 2 - ε / 4)
+'PalSieve.complement_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.transfer_pair (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) {θ : ℝ} (ht : θ ≤ 1)
+  (hF : PalSieve.ProductLevel b θ) {ε : ℝ} (he : 0 < ε) (he' : ε < θ / 2) :
+  ∃ σ K,
+    0 < σ ∧
+      σ ≤ 1 / 2 ∧
+        0 < K ∧
+          ∀ (x Q D : ℝ),
+            2 ≤ x → 1 ≤ Q → Q ≤ x ^ (θ / 2 - ε) → 1 ≤ D → D ≤ √x → PalSieve.pairBlock b x Q D ≤ K * PalSieve.target σ x
+'PalSieve.transfer_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.transfer (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) {θ : ℝ} (ht : θ ≤ 1)
+  (hF : PalSieve.ProductLevel b θ) : PalSieve.SquarefreeLevel b (θ / 2)
+'PalSieve.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.one_tenth (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b)
+  (small_range : PalSieve.ProductLevel b (1 / 5)) : PalSieve.SquarefreeLevel b (1 / 10)
+'PalSieve.one_tenth' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.index_injective {b N L M a : ℕ} (hb : 2 ≤ b) (ha : a + 1 ≤ 2 * b) (h : L + M < N) :
+  Function.Injective (PalSieve.index b N L)
+'PalSieve.index_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.index_bound {b N L M a : ℕ} (hb : 2 ≤ b) (ha : a + 1 ≤ 2 * b) (h : L + M < N) (z : Fin M → Fin a) :
+  PalSieve.index b N L z < 2 * b ^ (2 * N)
+'PalSieve.index_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.piece_expand (b N L M : ℕ) (x : ℝ) :
+  PalSieve.piece b N L M x = ∑ z, RadicalSieve.phase (↑(PalSieve.index b N L z) * x)
+'PalSieve.piece_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.orthogonality (z : ℤ) {m : ℕ} (hm : 0 < m) :
+  ∑ h ∈ Finset.range m, RadicalSieve.phase (↑z * (↑h / ↑m)) = if m ∣ z.natAbs then ↑m else 0
+'PalSieve.orthogonality' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.piece_mean {b : ℕ} (hb : 2 ≤ b) {δ : ℝ} (hd : 0 < δ) :
+  ∃ K,
+    0 < K ∧
+      ∀ (C R β : ℝ) (N L M : ℕ),
+        1 ≤ C →
+          1 ≤ R →
+            L + M < N →
+              (PalSieve.full C R β fun x => ‖PalSieve.piece b N L M x‖ ^ 2) ≤
+                ↑b ^ M * (R * C + ↑b ^ M * (K * (↑b ^ N) ^ δ)) * (R * C ^ 2)
+'PalSieve.piece_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.outer_estimate {b : ℕ} (hb : 2 ≤ b) : PalSieve.OuterEstimate b
+'PalSieve.outer_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.permute_classes {f : ℝ → ℝ} (hf : PalSieve.Circular f) {A m : ℕ} (hm : 0 < m) (hA : A.Coprime m) {s : Finset ℕ}
+  (hs : s ⊆ PalSieve.classes m) (h : ∀ i ∈ s, PalSieve.rep m (A * i) ∈ s) (β : ℝ) :
+  ∑ i ∈ s, f (↑A * (↑i / ↑m + β)) = ∑ i ∈ s, f (↑i / ↑m + ↑A * β)
+'PalSieve.permute_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.joint_move {b : ℕ} (C R β : ℝ) (M : ℕ) {f : ℝ → ℝ} (hf : PalSieve.Circular f) :
+  (PalSieve.joint b C R β fun x => f (↑b ^ M * x)) = PalSieve.joint b C R (↑b ^ M * β) f
+'PalSieve.joint_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.terminal_shift {m b N M : ℕ} (hm : 0 < m) (hb : 0 < b) (hbm : b.Coprime m) (h : M ≤ N) (β δ : ℝ) :
+  ∑ i ∈ RadicalSieve.reduced m, ‖PalSieve.piece b N M (N - M - 1) (↑i / ↑m + β)‖ ^ δ =
+    ∑ i ∈ RadicalSieve.reduced m, PalSieve.Phi b (N - M) (↑i / ↑m + ↑b ^ M * β) ^ δ
+'PalSieve.terminal_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.shifted_signal {ι : Type} [Fintype ι] {n : ι → ℕ} {T : ℕ} (hn : Function.Injective n) (ht : ∀ (i : ι), n i < T)
+  (a : ι → ℂ) (β x : ℝ) : PalSieve.fourier n a (x + β) = RadicalSieve.signal (-1) T (PalSieve.shifted n a β) x
+'PalSieve.shifted_signal' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.shifted_energy {ι : Type} [Fintype ι] {n : ι → ℕ} {T : ℕ} (hn : Function.Injective n) (ht : ∀ (i : ι), n i < T)
+  (a : ι → ℂ) (β : ℝ) : RadicalSieve.energy (-1) T (PalSieve.shifted n a β) = ∑ i, ‖a i‖ ^ 2
+'PalSieve.shifted_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.fiber_card {b m : ℕ} {C R : ℝ} (hm : 0 < m) :
+  ↑{p ∈ PalSieve.unitPairs b C R | PalSieve.modulus p = m}.card ≤ PalSieve.tau m
+'PalSieve.fiber_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.joint_spectrum {ι : Type} [Fintype ι] {n : ι → ℕ} {T : ℕ} (hn : Function.Injective n) (ht : ∀ (i : ι), n i < T)
+  (a : ι → ℂ) (b : ℕ) (C R β : ℝ) :
+  (PalSieve.joint b C R β fun x => ‖PalSieve.fourier n a x‖ ^ 2) =
+    ∑ p ∈ PalSieve.unitPairs b C R, RadicalSieve.modulusSum (-1) T (PalSieve.shifted n a β) (PalSieve.modulus p)
+'PalSieve.joint_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.joint_fibers {B C R : ℝ} (hw : R * C ^ 2 ≤ B) (hb : 2 ≤ B) (b : ℕ) {A : ℝ}
+  (hA : ∀ (m : ℕ), 0 < m → ↑m ≤ B → PalSieve.tau m ≤ A) {f : ℕ → ℝ} (hf : ∀ (m : ℕ), 0 ≤ f m) :
+  ∑ p ∈ PalSieve.unitPairs b C R, f (PalSieve.modulus p) ≤ A * ∑ m ∈ RadicalSieve.denominators B (R * C), f m
+'PalSieve.joint_fibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.sieve_input (hV : RadicalSieve.TruncatedVojtaMovingTargets) : PalSieve.RadicalEstimate
+'PalSieve.sieve_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.joint_sieve (hA : PalSieve.RadicalEstimate) {δ : ℝ} (hd : 0 < δ) :
+  ∃ K,
+    0 < K ∧
+      ∀ (b : ℕ) (C R Y β : ℝ),
+        1 ≤ C →
+          1 ≤ R →
+            R * C ≤ Y →
+              ∀ {ι : Type} [inst : Fintype ι] (n : ι → ℕ) (a : ι → ℂ) (T : ℕ),
+                0 < T →
+                  Function.Injective n →
+                    (∀ (i : ι), n i < T) →
+                      (PalSieve.joint b C R β fun x => ‖PalSieve.fourier n a x‖ ^ 2) ≤
+                        K * Y ^ δ * (↑T + R * C ^ 2 * (R * C)) * ∑ i, ‖a i‖ ^ 2
+'PalSieve.joint_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.choices_energy {b : ℕ} (hb : 2 ≤ b) :
+  ∑ i ∈ Finset.range (2 * b - 1), ↑(PalSieve.choices b i).card ^ 2 = ↑b * (2 * ↑b ^ 2 + 1) / 3
+'PalSieve.choices_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.law_energy {b : ℕ} (hb : 2 ≤ b) (d : Bool) :
+  ∑ i, ‖PalSieve.law b d ↑i‖ ^ 2 = if d = true then PalSieve.gain b / ↑b else 1 / ↑b
+'PalSieve.law_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.amplitude_energy {b v t : ℕ} (hb : 2 ≤ b) (ht : t ≤ v) :
+  ∑ z, ‖PalSieve.amplitude b v t z‖ ^ 2 = PalSieve.gain b ^ t / ↑b ^ v
+'PalSieve.amplitude_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.amplitude_norm {b v t : ℕ} (hb : 2 ≤ b) (ht : t ≤ v) (x : ℝ) :
+  ‖PalSieve.fourier (PalSieve.index b (v + 1) 0) (PalSieve.amplitude b v t) x‖ = PalSieve.mixed b v t x
+'PalSieve.amplitude_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.mixed_mean (hA : PalSieve.RadicalEstimate) {b : ℕ} (hb : 2 ≤ b) {δ : ℝ} (hd : 0 < δ) :
+  ∃ K,
+    0 < K ∧
+      ∀ (C R Y β : ℝ) (v t : ℕ),
+        1 ≤ C →
+          1 ≤ R →
+            R * C ≤ Y →
+              t ≤ v →
+                (PalSieve.joint b C R β fun x => PalSieve.mixed b v t x ^ 2) ≤
+                  K * Y ^ δ * ((↑b ^ v) ^ 2 + R * C ^ 2 * (R * C)) * (PalSieve.gain b ^ t / ↑b ^ v)
+'PalSieve.mixed_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.inner_mean (hA : PalSieve.RadicalEstimate) {b : ℕ} (hb : 2 ≤ b) {δ : ℝ} (hd : 0 < δ) :
+  ∃ K,
+    0 < K ∧
+      ∀ (C R Y β : ℝ) (J : ℕ),
+        1 ≤ C →
+          1 ≤ R →
+            R * C ≤ Y →
+              1 ≤ J →
+                (PalSieve.joint b C R β fun x => PalSieve.whole b J x ^ 2) ≤
+                  K * Y ^ δ * (R * C ^ 2) * (↑b ^ J / (R * C ^ 2) + R * C / ↑b ^ J)
+'PalSieve.inner_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.digit_balance {b N : ℕ} (hb : 2 ≤ b) (hn : 1 ≤ N) {C R : ℝ} (hc : 1 ≤ C) (hr : 1 ≤ R) (h : R * C ≤ ↑b ^ N) :
+  ∃ M < N,
+    R * C / ↑b ^ M ≤ ↑b ∧
+      ↑b ^ (N - M) / (R * C ^ 2) + R * C / ↑b ^ (N - M) ≤ (↑b + 1) * (R * C / √(↑b ^ N) + C ^ (-(1 / 4))) ^ 2
+'PalSieve.digit_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.whole_mean (hA : PalSieve.RadicalEstimate) {b : ℕ} (hb : 2 ≤ b) {η : ℝ} (he : 0 < η) :
+  ∃ K,
+    0 < K ∧
+      ∀ (C R β : ℝ) (N : ℕ),
+        1 ≤ C →
+          1 ≤ R →
+            1 ≤ N →
+              R * C ≤ ↑b ^ N →
+                PalSieve.joint b C R β (PalSieve.whole b N) ≤
+                  K * ((↑b ^ N) ^ η * (R * C ^ 2)) * PalSieve.shape C R (↑b ^ N)
+'PalSieve.whole_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.joint_digits (hA : PalSieve.RadicalEstimate) {b : ℕ} (hb : 2 ≤ b) {η : ℝ} (he : 0 < η) :
+  ∃ K,
+    0 < K ∧
+      ∀ (C R β : ℝ) (N : ℕ),
+        1 ≤ C →
+          1 ≤ R →
+            1 ≤ N →
+              R * C ≤ ↑b ^ N →
+                PalSieve.joint b C R β (PalSieve.Phi b N) ≤
+                  K * (↑b ^ N) ^ (1 + η) * (R * C ^ 2) * (R * C / √(↑b ^ N) + C ^ (-(1 / 4)))
+'PalSieve.joint_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.joint_digits_of_moving_targets (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) {η : ℝ}
+  (he : 0 < η) :
+  ∃ K,
+    0 < K ∧
+      ∀ (C R β : ℝ) (N : ℕ),
+        1 ≤ C →
+          1 ≤ R →
+            1 ≤ N →
+              R * C ≤ ↑b ^ N →
+                PalSieve.joint b C R β (PalSieve.Phi b N) ≤
+                  K * (↑b ^ N) ^ (1 + η) * (R * C ^ 2) * PalSieve.shape C R (↑b ^ N)
+'PalSieve.joint_digits_of_moving_targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.overlap_cauchy (s : Finset PalSieve.Pair) (H : ℕ → Finset ℕ) (β : ℝ) (A B T Z : ℝ → ℝ)
+  (hb : ∀ (x : ℝ), B x ≤ 1) (hb0 : ∀ (x : ℝ), 0 ≤ B x) :
+  (PalSieve.mean s H β fun x => A x * (B x * (T x * Z x))) ^ 4 ≤
+    ((PalSieve.mean s H β fun x => A x ^ 2) ^ 2 * PalSieve.mean s H β fun x => (B x * T x) ^ 2) *
+      PalSieve.mean s H β fun x => (T x * Z x ^ 2) ^ 2
+'PalSieve.overlap_cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.reduce_centre {b N J : ℕ} (h : J ≤ N) (hj : 1 ≤ J) (C R β : ℝ) :
+  PalSieve.joint b C R β (PalSieve.whole b N) ≤ PalSieve.joint b C R (↑b ^ (N - J) * β) (PalSieve.whole b J)
+'PalSieve.reduce_centre' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.overlap_fourth {v t : ℕ} (ht : t ≤ v) (b : ℕ) (C R β : ℝ) :
+  PalSieve.joint b C R β (PalSieve.whole b (2 * v + t + 1)) ^ 4 ≤
+    ((PalSieve.joint b C R β fun x => PalSieve.seg b (2 * v + t + 1) 0 v x ^ 2) ^ 2 *
+        PalSieve.joint b C R β fun x => PalSieve.seg b (2 * v + t + 1) v v x ^ 2) *
+      PalSieve.joint b C R (↑b ^ (v + t) * β) fun x => PalSieve.mixed b v t x ^ 2
+'PalSieve.overlap_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.gain_power {b : ℕ} (hb : 2 ≤ b) {ε : ℝ} (he : 0 < ε) :
+  ∃ κ,
+    0 < κ ∧
+      ∀ (S : ℝ) (v : ℕ),
+        1 ≤ S → S ≤ ↑b ^ v → PalSieve.gain b ^ PalSieve.repeatCount ε v ≤ (PalSieve.gain b)⁻¹ * S ^ (-8 * κ)
+'PalSieve.gain_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.overlap_gain (hA : PalSieve.RadicalEstimate) {b : ℕ} (hb : 2 ≤ b) {ε : ℝ} (he : 0 < ε) (he' : ε ≤ 1) :
+  ∃ κ K,
+    0 < κ ∧
+      0 < K ∧
+        ∀ (C R β : ℝ) (N : ℕ),
+          1 ≤ C →
+            1 ≤ R →
+              2 * PalSieve.span b (R * C) + PalSieve.repeatCount ε (PalSieve.span b (R * C)) + 1 ≤ N →
+                PalSieve.joint b C R β (PalSieve.whole b N) ≤ K * (R * C ^ 2) * (R * C) ^ (-κ)
+'PalSieve.overlap_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.digit_contraction {b : ℕ} (hb : 2 ≤ b) {d : ℝ} (hd : 0 < d) (hd' : d ≤ 1 / 2) :
+  ∃ ρ, 0 < ρ ∧ ρ < 1 ∧ ∀ (x : ℝ), ¬PalSieve.Near d x → PalSieve.digit b x ≤ ρ
+'PalSieve.digit_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.near_chain {b : ℕ} (hb : 2 ≤ b) {x : ℝ} {k : ℕ} (h : ∀ i ≤ k, PalSieve.Near (1 / (2 * ↑b)) (↑b ^ i * x)) :
+  ∃ a, ↑b ^ k * |x - ↑a| < 1 / (2 * ↑b)
+'PalSieve.near_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.weight_difference {b j N : ℕ} (hb : 2 ≤ b) (hj : j + 2 ≤ N) :
+  ↑b * ↑(PalSieve.weight b N (j + 2)) - ↑(PalSieve.weight b N (j + 1)) = ↑b ^ j * ↑(PalSieve.mb b)
+'PalSieve.weight_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.col_blocks {b : ℕ} (hb : 2 ≤ b) :
+  ∃ ρ,
+    0 < ρ ∧
+      ρ < 1 ∧
+        ∀ (m h N s : ℕ) (k : ℤ),
+          1 < m →
+            m.Coprime (PalSieve.mb b) →
+              h.Coprime m → m ≤ b ^ s → PalSieve.whole b N (↑h / ↑m + PalSieve.shift b k) ≤ ρ ^ ((N - 1) / (s + 2))
+'PalSieve.col_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.col_decay {b : ℕ} (hb : 2 ≤ b) :
+  ∃ c K,
+    0 < c ∧
+      0 < K ∧
+        ∀ (S : ℝ) (m h N : ℕ) (k : ℤ),
+          2 ≤ S →
+            1 < m →
+              m.Coprime (PalSieve.mb b) →
+                h.Coprime m →
+                  ↑m ≤ S ^ 2 → PalSieve.whole b N (↑h / ↑m + PalSieve.shift b k) ≤ K * Real.exp (-c * (↑N / Real.log S))
+'PalSieve.col_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.two_scales {c B κ : ℝ} (hc : 0 < c) (hb : 0 < B) (hk : 0 < κ) :
+  ∃ σ,
+    0 < σ ∧
+      ∀ (S x N : ℝ),
+        1 < S →
+          1 ≤ x →
+            Real.log x ≤ B * N →
+              S ^ (-κ) ≤ PalSieve.save σ x ∨ S ^ 2 * Real.exp (-c * (N / Real.log S)) ≤ PalSieve.save σ x
+'PalSieve.two_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.window_span {b N : ℕ} (hb : 2 ≤ b) {x S ε : ℝ} (hx : 1 ≤ x) (he : 0 < ε) (he' : ε < 1 / 4)
+  (hlarge : PalSieve.onset b ε ≤ x) (hs : 1 ≤ S) (h : S ≤ 2 * x ^ (1 / 4 - ε)) (hn : x ^ (1 / 2 - ε) ≤ ↑b ^ N) :
+  2 * PalSieve.span b S + PalSieve.repeatCount ε (PalSieve.span b S) + 1 ≤ N
+'PalSieve.window_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.weighted_gain {b : ℕ} {θ ε : ℝ} (hG : PalSieve.GainAt b θ) (he : 0 < ε) (he' : ε < θ) :
+  ∃ κ K,
+    0 < κ ∧
+      0 < K ∧
+        ∀ (x C R β : ℝ) (N : ℕ),
+          1 ≤ x →
+            PalSieve.onset b ε ≤ x →
+              1 ≤ C →
+                1 ≤ R →
+                  R * C ≤ 2 * x ^ (θ - ε) →
+                    x ^ (1 / 2 - ε) ≤ ↑b ^ N →
+                      PalSieve.weighted b C R β (PalSieve.whole b N) ≤ K * (R * C ^ 2) * (R * C) ^ (-κ)
+'PalSieve.weighted_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.weighted_window {b : ℕ} (hb : 2 ≤ b) {θ ε : ℝ} (htheta : θ ≤ 1 / 4) (hG : PalSieve.GainAt b θ) (he : 0 < ε)
+  (he' : ε < θ) :
+  ∃ σ K,
+    0 < σ ∧
+      0 < K ∧
+        ∀ (x C R : ℝ) (N : ℕ) (k : ℤ),
+          2 ≤ x →
+            PalSieve.onset b ε ≤ x →
+              1 ≤ C →
+                1 ≤ R →
+                  R * C ≤ 2 * x ^ (θ - ε) →
+                    x ^ (1 / 2 - ε) ≤ ↑b ^ N →
+                      ↑b ^ N ≤ √x →
+                        PalSieve.weighted b C R (PalSieve.shift b k) (PalSieve.Phi b N) ≤
+                          K * (R * C ^ 2) * PalSieve.target σ x
+'PalSieve.weighted_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.pre_card {D Q : ℝ} {c r : ℕ} (hD : 0 < D) (hQ : 0 < Q) (hc : 0 < c) (hr : 0 < r) :
+  ↑(PalSieve.prePairs D Q c r).card ≤ PalSieve.tau r * (D * Q / (↑c * ↑r))
+'PalSieve.pre_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.cancel_common {h d : ℕ} (hh : 0 < h) (hd : 0 < d) :
+  ∃ g u c, 0 < g ∧ 0 < u ∧ 0 < c ∧ g * u = h ∧ g * c = d ∧ u.Coprime c
+'PalSieve.cancel_common' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.fraction_cancel {g s c r a q : ℕ} (hg : 0 < g) (hs : 0 < s) (he : s * r = q * g) :
+  PalSieve.fraction ⟨(g * c, q), g * (s * a)⟩ = PalSieve.fraction ⟨(c, r), a⟩
+'PalSieve.fraction_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.reduced_sizes {b g s c r q : ℕ} {D Q : ℝ} (hg : 0 < g) (hc : 0 < c) (hr : 0 < r) (he : s * r = q * g)
+  (hd : g * c ∈ PalSieve.band (PalSieve.mb b) D) (hq : q ∈ PalSieve.band (PalSieve.mb b) Q) (hcr : 1 < c * r) :
+  (c, r) ∈ PalSieve.cells b D Q ∧ (g, q) ∈ PalSieve.prePairs D Q c r
+'PalSieve.reduced_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.lift_fraction {b : ℕ} {D Q : ℝ} (e : PalSieve.Entry) (he : e ∈ PalSieve.source b D Q) :
+  ∃ w ∈ PalSieve.lifts b D Q, PalSieve.recover w = e ∧ PalSieve.fraction e = PalSieve.fraction w.fst
+'PalSieve.lift_fraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.raw_cells (b : ℕ) {D Q : ℝ} (hD : 0 < D) (hQ : 0 < Q) (β : ℝ) {f : ℝ → ℝ} (hf : ∀ (x : ℝ), 0 ≤ f x) :
+  PalSieve.raw b D Q β f ≤ ∑ p ∈ PalSieve.cells b D Q, PalSieve.cellCost D β f p
+'PalSieve.raw_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.rectangle_cost {b : ℕ} {C D R : ℝ} (hc : 0 < C) (hd : 0 < D) (hr : 0 < R) (β : ℝ) {f : ℝ → ℝ}
+  (hf : ∀ (x : ℝ), 0 ≤ f x) :
+  ∑ p ∈ PalSieve.primitivePairs b C R, PalSieve.cellCost D β f p ≤ 4 / (C * D * R) * PalSieve.weighted b C R β f
+'PalSieve.rectangle_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.raw_dyadic {b : ℕ} {D Q β K : ℝ} {f : ℝ → ℝ} (hD : 1 ≤ D) (hQ : 1 ≤ Q) (hf : ∀ (x : ℝ), 0 ≤ f x) (hK : 0 ≤ K)
+  (h : ∀ (C R : ℝ), 1 ≤ C → C ≤ D → 1 ≤ R → R * C ≤ 2 * D * Q → PalSieve.weighted b C R β f ≤ K * (R * C ^ 2)) :
+  PalSieve.raw b D Q β f ≤ 2 * PalSieve.logs D * (2 * PalSieve.logs (2 * D * Q) * (4 * K))
+'PalSieve.raw_dyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.raw_window {b : ℕ} (hb : 2 ≤ b) {θ ε : ℝ} (htheta : θ ≤ 1 / 4) (hG : PalSieve.GainAt b θ) (he : 0 < ε)
+  (he' : ε < θ) :
+  ∃ σ K,
+    0 < σ ∧
+      0 < K ∧
+        ∀ (x D Q : ℝ) (N : ℕ) (k : ℤ),
+          2 ≤ x →
+            PalSieve.onset b ε ≤ x →
+              1 ≤ D →
+                1 ≤ Q →
+                  D * Q ≤ x ^ (θ - ε) →
+                    x ^ (1 / 2 - ε) ≤ ↑b ^ N →
+                      ↑b ^ N ≤ √x → PalSieve.raw b D Q (PalSieve.shift b k) (PalSieve.Phi b N) ≤ K * PalSieve.target σ x
+'PalSieve.raw_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.large_window {b : ℕ} (hb : 2 ≤ b) {θ ε : ℝ} (htheta : θ ≤ 1 / 4) (hG : PalSieve.GainAt b θ)
+  (hM : PalSieve.MediumFourier b) (he : 0 < ε) (he' : ε < θ) :
+  ∃ σ K,
+    0 < σ ∧
+      0 < K ∧
+        ∀ (x D Q : ℝ),
+          2 ≤ x →
+            PalSieve.onset b ε ≤ x →
+              1 ≤ D → 1 ≤ Q → D * Q ≤ x ^ (θ - ε) → PalSieve.unweighted b x D Q ≤ K * PalSieve.target σ x
+'PalSieve.large_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.product_level_of_gain {b : ℕ} (hb : 2 ≤ b) {θ : ℝ} (htheta : θ ≤ 1 / 4) (hG : PalSieve.GainAt b θ)
+  (hM : PalSieve.MediumFourier b) : PalSieve.ProductLevel b θ
+'PalSieve.product_level_of_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.product_of_fourier (hA : PalSieve.RadicalEstimate) {b : ℕ} (hb : 2 ≤ b) (hM : PalSieve.MediumFourier b) :
+  PalSieve.ProductLevel b (1 / 4)
+'PalSieve.product_of_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.eighth_of_fourier (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b)
+  (hM : PalSieve.MediumFourier b) : PalSieve.SquarefreeLevel b (1 / 8)
+'PalSieve.eighth_of_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.half_segment {b N M : ℕ} (hb : 2 ≤ b) (h : N ≤ 2 * M + 2) : √(↑b ^ N) ≤ ↑b ^ M * ↑b
+'PalSieve.half_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.whole_full {b : ℕ} (hb : 2 ≤ b) {δ : ℝ} (hd : 0 < δ) :
+  ∃ K,
+    1 ≤ K ∧
+      ∀ (C R β : ℝ) (N : ℕ),
+        1 ≤ C →
+          1 ≤ R → PalSieve.full C R β (PalSieve.whole b N) ≤ K * (↑b ^ N) ^ δ * (R * C ^ 2) * (1 + R * C / √(↑b ^ N))
+'PalSieve.whole_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.all_digits {b : ℕ} (hb : 2 ≤ b) {δ : ℝ} (hd : 0 < δ) :
+  ∃ K,
+    0 < K ∧
+      ∀ (C R β : ℝ) (N : ℕ),
+        1 ≤ C →
+          1 ≤ R → PalSieve.full C R β (PalSieve.Phi b N) ≤ K * (↑b ^ N) ^ δ * (R * C ^ 2) * (↑b ^ N + R * C * √(↑b ^ N))
+'PalSieve.all_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.raw_early {b : ℕ} (hb : 2 ≤ b) {ε : ℝ} (he : 0 < ε) :
+  ∃ K,
+    0 < K ∧
+      ∀ (x D Q β : ℝ) (N : ℕ),
+        2 ≤ x →
+          1 ≤ D →
+            1 ≤ Q →
+              D * Q ≤ x ^ (1 / 4 - ε) →
+                ↑b ^ N ≤ x ^ (1 / 2 - ε) → PalSieve.raw b D Q β (PalSieve.Phi b N) ≤ K * x ^ (1 / 2 - 3 * ε / 4)
+'PalSieve.raw_early' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.even_frame_dvd {b : ℕ} (hb : 2 ≤ b) (v : ℕ) {n : ℕ} (hn : n ∈ PalSieve.frames b (2 * v + 1)) : b + 1 ∣ n
+'PalSieve.even_frame_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.truncate_bound {b : ℕ} (hb : 2 ≤ b) (L y : ℕ) (s : Finset ℕ) (x : ℝ) :
+  ‖PalSieve.characterSum (PalSieve.truncated b L y s) x‖ ≤ PalSieve.levelBound b L x
+'PalSieve.truncate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.odd_members {b : ℕ} (hb : 2 ≤ b) (y : ℕ) :
+  PalSieve.pals b y = PalSieve.units (PalSieve.mb b) (PalSieve.oddLengths b y)
+'PalSieve.odd_members' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.incomplete_sum {b : ℕ} (hb : 2 ≤ b) {y : ℕ} {x : ℝ} (hy : ↑y ≤ x) (α : ℝ) :
+  ‖PalSieve.characterSum (PalSieve.oddLengths b y) α‖ ≤ ∑ L ∈ PalSieve.levels b √x, PalSieve.levelBound b L α
+'PalSieve.incomplete_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.inverse_transform {m : ℕ} (hm : 0 < m) (s : Finset ℕ) (a : ℕ) (x : ℝ) :
+  ↑m * PalSieve.additive s m a x =
+    ∑ h ∈ Finset.range m, RadicalSieve.phase (-(↑a * (↑h / ↑m))) * PalSieve.characterSum s (↑h / ↑m + x)
+'PalSieve.inverse_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.discrepancy_bound {m : ℕ} (hm : 0 < m) (b y a : ℕ) :
+  |PalSieve.classCount b y m a - PalSieve.pop b y / ↑m| ≤
+    (∑ h ∈ PalSieve.nonzeroClasses m, ‖PalSieve.characterSum (PalSieve.pals b y) (↑h / ↑m)‖) / ↑m
+'PalSieve.discrepancy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.units_norm {m : ℕ} (hm : 0 < m) (s : Finset ℕ) (x : ℝ) :
+  ‖PalSieve.characterSum (PalSieve.units m s) x‖ ≤ ∑ h ∈ Finset.range m, ‖PalSieve.characterSum s (↑h / ↑m + x)‖
+'PalSieve.units_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.envelope_bound {b y : ℕ} {x : ℝ} (hb : 2 ≤ b) (hy : ↑y ≤ x) (α : ℝ) :
+  ‖PalSieve.characterSum (PalSieve.pals b y) α‖ ≤ PalSieve.envelope b x α
+'PalSieve.envelope_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.source_permute (b i j : ℕ) (D Q : ℝ) (k : ℤ) :
+  ∑ e ∈ PalSieve.source b D Q, PalSieve.Phi b i (↑b ^ j * (PalSieve.fraction e + PalSieve.shift b k)) =
+    ∑ e ∈ PalSieve.source b D Q, PalSieve.Phi b i (PalSieve.fraction e + PalSieve.shift b (↑b ^ j * k))
+'PalSieve.source_permute' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.sum_envelope {b : ℕ} (hb : 2 ≤ b) {x D Q A : ℝ} (hx : 1 ≤ x) (hd : 1 ≤ D) (hq : 1 ≤ Q) (ha : 0 ≤ A)
+  (hA : ∀ (i : ℕ) (k : ℤ), ↑b ^ i ≤ √x → PalSieve.raw b D Q (PalSieve.shift b k) (PalSieve.Phi b i) ≤ A) :
+  ∑ e ∈ PalSieve.source b D Q, PalSieve.envelope b x (PalSieve.fraction e) ≤
+    ↑(PalSieve.mb b) * (2 * PalSieve.logs x * (↑b ^ 2 * (2 * PalSieve.logs x * (A * (Q * D ^ 2)))))
+'PalSieve.sum_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.unweighted_all {b : ℕ} (hb : 2 ≤ b) {x D Q A : ℝ} (hx : 1 ≤ x) (hd : 1 ≤ D) (hq : 1 ≤ Q) (ha : 0 ≤ A)
+  (hA : ∀ (i : ℕ) (k : ℤ), ↑b ^ i ≤ √x → PalSieve.raw b D Q (PalSieve.shift b k) (PalSieve.Phi b i) ≤ A) :
+  PalSieve.unweighted b x D Q ≤ 32 * ↑b ^ 2 * ↑(PalSieve.mb b) * (PalSieve.logs x ^ 2 * A)
+'PalSieve.unweighted_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.early_cost {ε x K : ℝ} (he : 0 < ε) (hx : 1 ≤ x) (hk : 0 ≤ K) :
+  PalSieve.logs x ^ 2 * (K * x ^ (1 / 2 - 3 * ε / 4)) ≤ (1 + (ε / 8)⁻¹) ^ 2 * K * x ^ (1 / 2 - ε / 2)
+'PalSieve.early_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.medium_fourier {b : ℕ} (hb : 2 ≤ b) : PalSieve.MediumFourier b
+'PalSieve.medium_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.full_product (hA : PalSieve.RadicalEstimate) {b : ℕ} (hb : 2 ≤ b) : PalSieve.ProductLevel b (1 / 4)
+'PalSieve.full_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.one_quarter (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) :
+  PalSieve.ProductLevel b (1 / 4)
+'PalSieve.one_quarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.one_eighth (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) :
+  PalSieve.SquarefreeLevel b (1 / 8)
+'PalSieve.one_eighth' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.cost_sum (b : ℕ) (u : ℝ) : ∑ a ∈ Finset.Icc (-↑b) ↑b, PalSieve.cost u a = 1 + 2 * ↑b * u
+'PalSieve.cost_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.code_sum (b n : ℕ) (u : ℝ) : ∑ w ∈ PalSieve.alphabet b n, PalSieve.codeCost u w = (1 + 2 * ↑b * u) ^ n
+'PalSieve.code_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.word_width {b n : ℕ} (hb : 2 ≤ b) {β x y : ℝ}
+  (h₀ : round (↑(PalSieve.mb b) * (x + β)) = round (↑(PalSieve.mb b) * (y + β)))
+  (h : PalSieve.word b n (↑(PalSieve.mb b) * (x + β)) = PalSieve.word b n (↑(PalSieve.mb b) * (y + β))) :
+  |x - y| ≤ 1 / ↑b ^ n
+'PalSieve.word_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.spaced_card.{u_1} {ι : Type u_1} {s : Finset ι} {f : ι → ℝ} {Z B : ℝ} (hz : 0 < Z) (hb : 0 < B)
+  (h : PalSieve.Spaced s f Z) (ht : ∀ i ∈ s, ∀ j ∈ s, |f i - f j| ≤ 1 / B) : ↑s.card ≤ 1 + Z / B
+'PalSieve.spaced_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.word_packing.{u_1} {ι : Type u_1} {s : Finset ι} {f : ι → ℝ} {Z u : ℝ} {b : ℕ} (hb : 2 ≤ b) (hz : 0 < Z)
+  (hu : 0 < u) (hs : ∀ i ∈ s, f i ∈ Set.Ioc 0 1) (h : PalSieve.Spaced s f Z) (n : ℕ) (β : ℝ) :
+  ∑ i ∈ s, PalSieve.codeCost u (PalSieve.word b n (↑(PalSieve.mb b) * (f i + β))) ≤
+    (↑(PalSieve.mb b) + 1) * (1 + Z / ↑b ^ n) * (1 + 2 * ↑b * u) ^ n
+'PalSieve.word_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.weight_reverse {b j N : ℕ} (hb : 2 ≤ b) (hj : j + 2 ≤ N) :
+  ↑b * ↑(PalSieve.weight b N (j + 1)) - ↑(PalSieve.weight b N (j + 2)) = ↑b ^ (2 * N - j - 3) * ↑(PalSieve.mb b)
+'PalSieve.weight_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.adjacent_product {b L : ℕ} (p : ℕ) (x : ℝ) :
+  PalSieve.whole b (L + 2) x ^ (2 * p) ≤
+    ∏ j ∈ Finset.range L,
+      (PalSieve.digit b (↑(PalSieve.weight b (L + 2) (j + 1)) * x) *
+          PalSieve.digit b (↑(PalSieve.weight b (L + 2) (j + 2)) * x)) ^
+        p
+'PalSieve.adjacent_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.moment_pointwise {b : ℕ} (hb : 2 ≤ b) {u : ℝ} (hu : 0 < u) (hu' : u ≤ 1) :
+  ∃ P,
+    0 < P ∧
+      ∀ (L : ℕ) (x : ℝ),
+        u ^ 2 * PalSieve.whole b (L + 2) x ^ P ≤
+          PalSieve.codeCost u (PalSieve.word b (2 * (L + 1)) (↑(PalSieve.mb b) * x))
+'PalSieve.moment_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.spaced_moment {b : ℕ} (hb : 2 ≤ b) {δ : ℝ} (hd : 0 < δ) :
+  ∃ P K,
+    0 < P ∧
+      0 < K ∧
+        ∀ (L : ℕ) (β Z : ℝ),
+          0 < Z →
+            ∀ {ι : Type} (s : Finset ι) (f : ι → ℝ),
+              (∀ i ∈ s, f i ∈ Set.Ioc 0 1) →
+                PalSieve.Spaced s f Z →
+                  ∑ i ∈ s, PalSieve.whole b (L + 2) (f i + β) ^ P ≤
+                    K * (1 + Z / ↑b ^ (2 * (L + 1))) * (↑b ^ (2 * (L + 1))) ^ δ
+'PalSieve.spaced_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.grid_spacing {m : ℕ} (hm : 0 < m) : PalSieve.Spaced (RadicalSieve.reduced m) (fun h => ↑h / ↑m) ↑m
+'PalSieve.grid_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.farey_spacing {B S : ℝ} (hb : 0 < B) : PalSieve.Spaced (RadicalSieve.fractions B S) RadicalSieve.point (B ^ 2)
+'PalSieve.farey_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.grid_moment {b : ℕ} (hb : 2 ≤ b) {δ : ℝ} (hd : 0 < δ) :
+  ∃ P K,
+    0 < P ∧
+      0 < K ∧
+        ∀ (C R β : ℝ) (L : ℕ),
+          1 ≤ C →
+            1 ≤ R →
+              PalSieve.span b (R * C) ≤ 2 * (L + 1) →
+                2 * (L + 1) ≤ 6 * PalSieve.span b (R * C) + 2 →
+                  (PalSieve.joint b C R β fun x => PalSieve.whole b (L + 2) x ^ P) ≤ K * (R * C ^ 2) * (R * C) ^ δ
+'PalSieve.grid_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.farey_moment {b : ℕ} (hb : 2 ≤ b) {δ : ℝ} (hd : 0 < δ) :
+  ∃ P K,
+    0 < P ∧
+      0 < K ∧
+        ∀ (C R β : ℝ) (L : ℕ),
+          1 ≤ C →
+            1 ≤ R →
+              4 * PalSieve.span b (R * C) ≤ 2 * (L + 1) →
+                2 * (L + 1) ≤ 6 * PalSieve.span b (R * C) + 2 →
+                  (PalSieve.joint b C R β fun x => PalSieve.whole b (L + 2) x ^ P) ≤ K * (R * C) ^ δ
+'PalSieve.farey_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.three_ranges {a t S δ η : ℝ} {p P : ℕ} (hs : 1 ≤ S) (ha : 0 ≤ a) (ht : 0 ≤ t) (hu : a * t ≤ 1)
+  (h₁ : η * ↑p ≤ δ) (h₂ : 4 * δ * ↑P ≤ 1 / 2) :
+  a * t ≤ S ^ (-2 * η) * a + S ^ (-2 * δ) * t ^ p + S ^ (1 / 2) * (a * t) ^ P
+'PalSieve.three_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.three_budget {S W H J K δ η : ℝ} (hs : 1 ≤ S) (hw : S ≤ W) (hj : 0 ≤ J) (hk : 0 ≤ K) (he : η ≤ δ)
+  (hd : δ ≤ 1 / 4) :
+  S ^ (-2 * η) * (H * S ^ η * W) + S ^ (-2 * δ) * (J * W * S ^ δ) + S ^ (1 / 2) * (K * S ^ (1 / 4)) ≤
+    (H + J + K) * W * S ^ (-η)
+'PalSieve.three_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.threshold_sum {b v t p P : ℕ} {C R δ η : ℝ} (hs : 1 ≤ R * C) (h₁ : η * ↑p ≤ δ) (h₂ : 4 * δ * ↑P ≤ 1 / 2)
+  (β : ℝ) :
+  PalSieve.joint b C R β (PalSieve.whole b (2 * v + t + 1)) ≤
+    ((R * C) ^ (-2 * η) * PalSieve.joint b C R β (PalSieve.firstTwo b v t) +
+        (R * C) ^ (-2 * δ) * PalSieve.joint b C R (↑b ^ (2 * v) * β) fun x => PalSieve.whole b (t + 1) x ^ p) +
+      (R * C) ^ (1 / 2) * PalSieve.joint b C R β fun x => PalSieve.whole b (2 * v + t + 1) x ^ P
+'PalSieve.threshold_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.elementary_gain {b : ℕ} (hb : 2 ≤ b) :
+  ∃ η L,
+    0 < η ∧
+      0 < L ∧
+        ∀ (C R β : ℝ) (N : ℕ),
+          1 ≤ C →
+            1 ≤ R →
+              PalSieve.fifthLength b (R * C) ≤ N →
+                PalSieve.joint b C R β (PalSieve.whole b N) ≤ L * (R * C ^ 2) * (R * C) ^ (-η)
+'PalSieve.elementary_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.fifth_window {b N : ℕ} (hb : 2 ≤ b) {x S ε : ℝ} (hx : 1 ≤ x) (he : 0 < ε) (hlarge : PalSieve.onset b ε ≤ x)
+  (hs : 1 ≤ S) (h : S ≤ 2 * x ^ (1 / 5 - ε)) (hn : x ^ (1 / 2 - ε) ≤ ↑b ^ N) : PalSieve.fifthLength b S ≤ N
+'PalSieve.fifth_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.fifth_gain {b : ℕ} (hb : 2 ≤ b) : PalSieve.GainAt b (1 / 5)
+'PalSieve.fifth_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.small_range {b : ℕ} (hb : 2 ≤ b) : PalSieve.ProductLevel b (1 / 5)
+'PalSieve.small_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.one_tenth_direct (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) :
+  PalSieve.SquarefreeLevel b (1 / 10)
+'PalSieve.one_tenth_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.tuxanidy_inputs {b : ℕ} (hb : 2 ≤ b) : PalSieve.TuxanidyInputs b
+'PalSieve.tuxanidy_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.inputs_nonempty {b : ℕ} (hb : 2 ≤ b) : Nonempty (PalSieve.TuxanidyInputs b)
+'PalSieve.inputs_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.inputs_iff {b : ℕ} :
+  PalSieve.TuxanidyInputs b ↔ PalSieve.ProductLevel b (1 / 5) ∧ PalSieve.MediumFourier b ∧ PalSieve.OuterEstimate b
+'PalSieve.inputs_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.inputs_iff_small {b : ℕ} (hb : 2 ≤ b) : PalSieve.TuxanidyInputs b ↔ PalSieve.ProductLevel b (1 / 5)
+'PalSieve.inputs_iff_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.raw_period {b : ℕ} (hb : 2 ≤ b) (D Q : ℝ) (N : ℕ) (k : ℤ) :
+  PalSieve.raw b D Q (PalSieve.shift b k) (PalSieve.Phi b N) =
+    PalSieve.raw b D Q (PalSieve.shift b ↑(PalSieve.representative k (PalSieve.mb b))) (PalSieve.Phi b N)
+'PalSieve.raw_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.mem_centres {b N : ℕ} {x ε : ℝ} (hb : 2 ≤ b) (hx : 1 ≤ x) :
+  N ∈ PalSieve.centres b x ε ↔ x ^ (1 / 2 - ε) ≤ ↑b ^ N ∧ ↑b ^ N ≤ √x
+'PalSieve.mem_centres' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.window_iff {b : ℕ} {x D Q ε A : ℝ} (hb : 2 ≤ b) (hx : 1 ≤ x) :
+  PalSieve.windowMax b x D Q ε ≤ A ↔
+    0 ≤ A ∧
+      ∀ (N : ℕ) (k : ℤ),
+        x ^ (1 / 2 - ε) ≤ ↑b ^ N → ↑b ^ N ≤ √x → PalSieve.raw b D Q (PalSieve.shift b k) (PalSieve.Phi b N) ≤ A
+'PalSieve.window_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.medium_iff {b : ℕ} (hb : 2 ≤ b) : PalSieve.MediumFourier b ↔ PalSieve.FourierMaximum b
+'PalSieve.medium_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.centre_witness {b : ℕ} (hb : 2 ≤ b) {ε : ℝ} (he : 0 < ε) (N : ℕ) :
+  (N, 0) ∈ PalSieve.centres b ((↑b ^ N) ^ 2) ε ×ˢ Finset.range (PalSieve.mb b)
+'PalSieve.centre_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.unit_sup {x : ℝ} {q : ℕ} (hx : 1 ≤ x) (hq : 0 < q) {f : ℕ → ℕ → ℝ} {F : ℤ → ℝ → ℝ} (hp : 0 ≤ F 1 1)
+  (hf : ∀ (a : ℤ) (y : ℝ), 1 ≤ y → F a y = f (PalSieve.representative a q) ⌊y⌋₊) :
+  PalSieve.maxUnit x q f = sSup {v | ∃ a y, a.gcd ↑q = 1 ∧ 1 ≤ y ∧ y ≤ x ∧ v = F a y}
+'PalSieve.unit_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.all_sup {x : ℝ} {q : ℕ} (hx : 1 ≤ x) (hq : 0 < q) {f : ℕ → ℕ → ℝ} {F : ℤ → ℝ → ℝ} (hp : 0 ≤ F 1 1)
+  (hf : ∀ (a : ℤ) (y : ℝ), 1 ≤ y → F a y = f (PalSieve.representative a q) ⌊y⌋₊) :
+  PalSieve.maxAll x q f = sSup {v | ∃ a y, 1 ≤ y ∧ y ≤ x ∧ v = F a y}
+'PalSieve.all_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.mem_palsAt {n b : ℕ} {y : ℝ} (hy : 1 ≤ y) :
+  n ∈ PalSieve.palsAt b y ↔ 0 < n ∧ ↑n ≤ y ∧ PalSieve.Pal b n ∧ n.Coprime (PalSieve.mb b)
+'PalSieve.mem_palsAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.residueAt_eq {q : ℕ} (hq : 0 < q) (b : ℕ) (a : ℤ) (y : ℝ) :
+  PalSieve.residueAt b q a y = PalSieve.members b ⌊y⌋₊ q (PalSieve.representative a q)
+'PalSieve.residueAt_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.distribution_eq (b : ℕ) {x : ℝ} (hx : 1 ≤ x) (Q : ℝ) :
+  PalSieve.distribution b x Q = ∑ q ∈ PalSieve.cut (PalSieve.mb b) Q, PalSieve.squareSup b q x
+'PalSieve.distribution_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.unweighted_eq (b : ℕ) {x : ℝ} (hx : 1 ≤ x) (D Q : ℝ) :
+  PalSieve.unweighted b x D Q =
+    ∑ d ∈ PalSieve.band (PalSieve.mb b) D, ∑ q ∈ PalSieve.band (PalSieve.mb b) Q, PalSieve.plainSup b (q * d ^ 2) x
+'PalSieve.unweighted_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.tail_eq (b : ℕ) {x : ℝ} (hx : 1 ≤ x) (Q D : ℝ) :
+  PalSieve.sqTail b x Q D =
+    ∑ q ∈ PalSieve.band (PalSieve.mb b) Q,
+      sSup {v | ∃ a y, a.gcd ↑q = 1 ∧ 1 ≤ y ∧ y ≤ x ∧ v = PalSieve.squareBlockAt b q D a y}
+'PalSieve.tail_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.theorem_one (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) {ε : ℝ} (he : 0 < ε)
+  (he' : ε < 1 / 8) :
+  ∃ σ K,
+    0 < σ ∧
+      0 < K ∧
+        ∀ (x Q : ℝ),
+          2 ≤ x →
+            1 ≤ Q →
+              Q ≤ x ^ (1 / 8 - ε) →
+                ∑ q ∈ PalSieve.cut (PalSieve.mb b) Q,
+                    sSup
+                      {v |
+                        ∃ a y,
+                          a.gcd ↑q = 1 ∧
+                            1 ≤ y ∧
+                              y ≤ x ∧
+                                v =
+                                  |∑ n ∈ PalSieve.residueAt b q a y, ↑(ArithmeticFunction.moebius n) ^ 2 -
+                                      6 * PalSieve.S (PalSieve.mb b) * PalSieve.S q / (Real.pi ^ 2 * ↑q) *
+                                        ↑(PalSieve.palsAt b y).card|} ≤
+                  K * (√x * Real.exp (-σ * √(Real.log x)))
+'PalSieve.theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.product_iff {b : ℕ} (hb : 2 ≤ b) {θ : ℝ} (ht0 : 0 < θ) (ht : θ ≤ 1) :
+  PalSieve.ProductLevel b θ ↔ PalSieve.ProductWithConstant b θ
+'PalSieve.product_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.proposition_107 {b : ℕ} (hb : 2 ≤ b) : PalSieve.ProductWithConstant b (1 / 5)
+'PalSieve.proposition_107' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.extended_108 (hA : PalSieve.RadicalEstimate) {b : ℕ} (hb : 2 ≤ b) : PalSieve.ProductWithConstant b (1 / 4)
+'PalSieve.extended_108' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.inputs_original {b : ℕ} (hb : 2 ≤ b) :
+  PalSieve.TuxanidyInputs b ↔
+    PalSieve.ProductWithConstant b (1 / 5) ∧ PalSieve.FourierMaximum b ∧ PalSieve.OuterEstimate b
+'PalSieve.inputs_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.theorem_three (hA : PalSieve.RadicalEstimate) {b : ℕ} (hb : 2 ≤ b) {η : ℝ} (he : 0 < η) :
+  ∃ K,
+    0 < K ∧
+      ∀ (C R : ℝ) (N : ℕ),
+        1 ≤ C →
+          1 ≤ R →
+            1 ≤ N →
+              R * C ≤ ↑b ^ N →
+                sSup (Set.range fun β => PalSieve.joint b C R β (PalSieve.Phi b N)) ≤
+                  K * (↑b ^ N) ^ (1 + η) * (R * C ^ 2) * (R * C / √(↑b ^ N) + C ^ (-(1 / 4)))
+'PalSieve.theorem_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.totient_lower {v : ℕ} (hv : 0 < v) : v ≤ v.divisors.card * v.totient
+'PalSieve.totient_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.complete_band {n v : ℕ} (hv : 0 < v) :
+  (PalSieve.completeBlocks n v).card * v.totient ≤ (PalSieve.band v ↑n).card
+'PalSieve.complete_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.band_lower {n v : ℕ} (hv : 0 < v) (hn : 8 * v ≤ n) : ↑n ≤ 4 * PalSieve.tau v * ↑(PalSieve.band v ↑n).card
+'PalSieve.band_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.count_squares {b u : ℕ} (hu : 0 < u) (hn : u ^ 2 ∈ PalSieve.pals b (u ^ 2)) :
+  ↑(PalSieve.band (PalSieve.mb b * u) ↑(u ^ 2)).card ≤ PalSieve.sqTail b ↑(u ^ 2) ↑(u ^ 2) ↑u
+'PalSieve.count_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.witness_pal (j : ℕ) : PalSieve.witnessRoot j ^ 2 ∈ PalSieve.pals 10 (PalSieve.witnessRoot j ^ 2)
+'PalSieve.witness_pal' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.tail_obstruction {η : ℝ} (he : η < 1 / 4) (K : ℝ) (hK : 0 < K) (X : ℝ) :
+  ∃ x D, 2 ≤ x ∧ X < x ∧ 1 ≤ D ∧ D = √x ∧ x < x * D ∧ K * x ^ (1 / 2 + η) * √(x / D) < PalSieve.sqTail 10 x x D
+'PalSieve.tail_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+def PalSieve.Conventions.numbers : ℕ → ℝ → Finset ℕ :=
+fun b y => {n ∈ Finset.Icc 1 ⌊y⌋₊ | (b.digits n).reverse = b.digits n ∧ n.Coprime (b ^ 3 - b)}
+def PalSieve.Conventions.inClass : ℕ → ℕ → ℤ → ℝ → Finset ℕ :=
+fun b q a y => {n ∈ PalSieve.Conventions.numbers b y | ↑n % ↑q = a % ↑q}
+def PalSieve.Conventions.correction : ℕ → ℝ :=
+fun m => ∏ p ∈ m.primeFactors, (1 - 1 / ↑p ^ 2)⁻¹
+def PalSieve.Conventions.trueError : ℕ → ℕ → ℤ → ℝ → ℝ :=
+fun b q a y =>
+  |↑(Finset.filter Squarefree (PalSieve.Conventions.inClass b q a y)).card -
+      6 * PalSieve.Conventions.correction (b ^ 3 - b) * PalSieve.Conventions.correction q / (Real.pi ^ 2 * ↑q) *
+        ↑(PalSieve.Conventions.numbers b y).card|
+def PalSieve.Conventions.countsAt : ℕ → ℝ → Prop :=
+fun b θ =>
+  ∀ (ε : ℝ),
+    0 < ε →
+      ε < θ →
+        ∃ σ K,
+          0 < σ ∧
+            0 < K ∧
+              ∀ (x Q : ℝ),
+                2 ≤ x →
+                  1 ≤ Q →
+                    Q ≤ x ^ (θ - ε) →
+                      ∑ q ∈ Finset.Icc 1 ⌊Q⌋₊ with q.Coprime (b ^ 3 - b),
+                          sSup {z | ∃ a y, a.gcd ↑q = 1 ∧ 1 ≤ y ∧ y ≤ x ∧ z = PalSieve.Conventions.trueError b q a y} ≤
+                        K * (√x * Real.exp (-σ * √(Real.log x)))
+def PalSieve.Conventions.blockOf : ℕ → ℝ → Finset ℕ :=
+fun b X => {n ∈ {n ∈ Finset.Icc 1 ⌊X⌋₊ | X < 2 * ↑n} | n.Coprime (b ^ 3 - b)}
+def PalSieve.Conventions.blockError : ℕ → ℝ → ℝ → ℝ → ℝ :=
+fun b D Q x =>
+  ∑ d ∈ PalSieve.Conventions.blockOf b D,
+    ∑ q ∈ PalSieve.Conventions.blockOf b Q,
+      sSup
+        {z |
+          ∃ a y,
+            1 ≤ y ∧
+              y ≤ x ∧
+                z =
+                  |↑(PalSieve.Conventions.inClass b (q * d ^ 2) a y).card -
+                      ↑(PalSieve.Conventions.numbers b y).card / ↑(q * d ^ 2)|}
+def PalSieve.Conventions.productsAt : ℕ → ℝ → Prop :=
+fun b θ =>
+  ∀ (ε A : ℝ),
+    0 < ε →
+      0 < A →
+        ∃ σ K,
+          0 < σ ∧
+            0 < K ∧
+              ∀ (x D Q : ℝ),
+                1 ≤ x →
+                  1 ≤ D →
+                    1 ≤ Q →
+                      D * Q ≤ A * x ^ (θ - ε) →
+                        PalSieve.Conventions.blockError b D Q x ≤ K * (√x * Real.exp (-σ * √(Real.log x)))
+def PalSieve.Conventions.ordinary : ℕ → ℕ → ℝ → ℝ :=
+fun b N x =>
+  ∏ i ∈ Finset.range (N - 1),
+    ‖∑ a ∈ Finset.range b,
+        Complex.exp (2 * ↑Real.pi * Complex.I * ↑(↑a * (↑(b ^ (i + 1) + b ^ (2 * N - (i + 1))) * x)))‖
+def PalSieve.Conventions.toBase : ℕ → ℝ → Finset ℕ :=
+fun b X => {n ∈ Finset.Icc 1 ⌊X⌋₊ | n.Coprime b}
+def PalSieve.Conventions.average : ℕ → ℕ → ℝ → ℝ → ℝ → ℝ :=
+fun b N C R β =>
+  ∑ c ∈ PalSieve.Conventions.toBase b C,
+    ∑ r ∈ PalSieve.Conventions.toBase b R,
+      ∑ h ∈ Finset.Icc 1 (r * c ^ 2) with h.Coprime (r * c ^ 2),
+        PalSieve.Conventions.ordinary b N (↑h / ↑(r * c ^ 2) + β)
+def PalSieve.Conventions.interval : ℝ → Finset ℕ :=
+fun D => {n ∈ Finset.Icc 1 ⌊D⌋₊ | D < 2 * ↑n}
+def PalSieve.Conventions.pairs : ℤ → ℤ → ℕ → ℝ → Finset (ℕ × ℕ) :=
+fun u A H D =>
+  {p ∈ Finset.range H ×ˢ PalSieve.Conventions.interval D | u + A * ↑p.1 ≠ 0 ∧ p.2 ^ 2 ∣ (u + A * ↑p.1).natAbs}
+def PalSieve.Conventions.trueTail : ℕ → ℝ → ℝ → ℝ → ℝ :=
+fun b x Q D =>
+  ∑ q ∈ PalSieve.Conventions.blockOf b Q,
+    sSup
+      {z |
+        ∃ a y,
+          a.gcd ↑q = 1 ∧
+            1 ≤ y ∧
+              y ≤ x ∧
+                z =
+                  ∑ d ∈ PalSieve.Conventions.interval D with d.Coprime (q * (b ^ 3 - b)),
+                    ↑{n ∈ PalSieve.Conventions.inClass b q a y | d ^ 2 ∣ n}.card}
+PalSieve.Conventions.place {b n i : ℕ} (hb : 2 ≤ b) (h : i < (b.digits n).length) : (b.digits n)[i] = n / b ^ i % b
+'PalSieve.Conventions.place' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.reverse_iff {b n : ℕ} (hb : 2 ≤ b) (hn : 0 < n) :
+  (b.digits n).reverse = b.digits n ↔ PalSieve.Pal b n
+'PalSieve.Conventions.reverse_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.numbers_eq {b : ℕ} (hb : 2 ≤ b) (y : ℝ) : PalSieve.Conventions.numbers b y = PalSieve.palsAt b y
+'PalSieve.Conventions.numbers_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.exact_error {b : ℕ} (hb : 2 ≤ b) (q : ℕ) (a : ℤ) (y : ℝ) :
+  PalSieve.Conventions.trueError b q a y = PalSieve.squareError b q a y
+'PalSieve.Conventions.exact_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.count_equivalence {b : ℕ} (hb : 2 ≤ b) {θ : ℝ} :
+  PalSieve.Conventions.countsAt b θ ↔ PalSieve.SquarefreeLevel b θ
+'PalSieve.Conventions.count_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.squarefree_list_version (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) :
+  PalSieve.Conventions.countsAt b (1 / 8) ∧ PalSieve.Conventions.countsAt b (1 / 10)
+'PalSieve.Conventions.squarefree_list_version' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.block_eq {b : ℕ} (hb : 2 ≤ b) {x : ℝ} (hx : 1 ≤ x) (D Q : ℝ) :
+  PalSieve.Conventions.blockError b D Q x = PalSieve.unweighted b x D Q
+'PalSieve.Conventions.block_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.check_products {b : ℕ} (hb : 2 ≤ b) {θ : ℝ} (h : PalSieve.ProductWithConstant b θ) :
+  PalSieve.Conventions.productsAt b θ
+'PalSieve.Conventions.check_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.old_product {b : ℕ} (hb : 2 ≤ b) : PalSieve.Conventions.productsAt b (1 / 5)
+'PalSieve.Conventions.old_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.new_product (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) :
+  PalSieve.Conventions.productsAt b (1 / 4)
+'PalSieve.Conventions.new_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.phi_eq {b : ℕ} (hb : 2 ≤ b) (N : ℕ) : PalSieve.Phi b N = PalSieve.Conventions.ordinary b N
+'PalSieve.Conventions.phi_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.average_eq {b : ℕ} (hb : 2 ≤ b) (N : ℕ) (C R β : ℝ) :
+  PalSieve.Conventions.average b N C R β = PalSieve.joint b C R β (PalSieve.Phi b N)
+'PalSieve.Conventions.average_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.digit_bound (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) {η : ℝ}
+  (he : 0 < η) :
+  ∃ K,
+    0 < K ∧
+      ∀ (C R : ℝ) (N : ℕ),
+        1 ≤ C →
+          1 ≤ R →
+            1 ≤ N →
+              R * C ≤ ↑b ^ N →
+                sSup (Set.range (PalSieve.Conventions.average b N C R)) ≤
+                  K * (↑b ^ N) ^ (1 + η) * (R * C ^ 2) * (R * C / √(↑b ^ N) + C ^ (-(1 / 4)))
+'PalSieve.Conventions.digit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.pair_count (u A : ℤ) (H : ℕ) (D : ℝ) :
+  ↑(PalSieve.Conventions.pairs u A H D).card = ∑ t ∈ Finset.range H, PalSieve.sqCount D (PalSieve.ap u A t)
+'PalSieve.Conventions.pair_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.progression (hV : RadicalSieve.TruncatedVojtaMovingTargets) {C η : ℝ} (hc : 1 ≤ C) (he : 0 < η) :
+  ∃ K,
+    0 < K ∧
+      ∀ (X D : ℝ) (u A : ℤ) (H : ℕ),
+        2 ≤ X →
+          1 ≤ D →
+            D ≤ X ^ (2 * C) →
+              u.gcd A = 1 →
+                (∀ t ∈ Finset.range H, |↑(u + A * ↑t)| ≤ X ^ C) →
+                  ↑(PalSieve.Conventions.pairs u A H D).card ≤ K * X ^ η * (1 + ↑H / D)
+'PalSieve.Conventions.progression' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.tail_identity {b : ℕ} (hb : 2 ≤ b) {x : ℝ} (hx : 1 ≤ x) (Q D : ℝ) :
+  PalSieve.Conventions.trueTail b x Q D = PalSieve.sqTail b x Q D
+'PalSieve.Conventions.tail_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.tail (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) {η : ℝ} (he : 0 < η) :
+  ∃ K,
+    0 < K ∧
+      ∀ (x Q D : ℝ),
+        2 ≤ x → 1 ≤ Q → 1 ≤ D → D ≤ √x → PalSieve.Conventions.trueTail b x Q D ≤ K * x ^ η * (Q + √(x * Q / D))
+'PalSieve.Conventions.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.tail_in_range (hV : RadicalSieve.TruncatedVojtaMovingTargets) {b : ℕ} (hb : 2 ≤ b) {η : ℝ}
+  (he : 0 < η) :
+  ∃ K,
+    0 < K ∧
+      ∀ (x Q D : ℝ),
+        2 ≤ x →
+          1 ≤ Q → 1 ≤ D → D ≤ √x → Q * D ≤ x → PalSieve.Conventions.trueTail b x Q D ≤ K * x ^ (1 / 2 + η) * √(Q / D)
+'PalSieve.Conventions.tail_in_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+PalSieve.Conventions.tail_counterexample {η : ℝ} (he : η < 1 / 4) (K : ℝ) (hK : 0 < K) (X : ℝ) :
+  ∃ x D,
+    2 ≤ x ∧ X < x ∧ 1 ≤ D ∧ D = √x ∧ x < x * D ∧ K * x ^ (1 / 2 + η) * √(x / D) < PalSieve.Conventions.trueTail 10 x x D
+'PalSieve.Conventions.tail_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Check.lean (198 exact dependency lists)
+--- Kernel.lean ---
+Kernel replay OK for 74 modules, 1364 declarations, 1141 theorem entries, 4 exact repeats.
+All replayed declarations together use [propext, Classical.choice, Quot.sound].
