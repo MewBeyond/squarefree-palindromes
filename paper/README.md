@@ -7,14 +7,14 @@ AI collaboration preprint. This work has not been peer reviewed.
 
 ## Scope
 
-Fix an integer base $b\ge 2$. Put $m_b=b^3-b$ and let $\mathcal P_b^*(y)$ be the positive base-$b$ palindromes at most $y$ coprime to $m_b$. Write $S(n)=\prod_{p\mid n}(1-p^{-2})^{-1}$, over primes. Theorem 1 gives, for every $0<\varepsilon<1/8$, some $\sigma=\sigma(b,\varepsilon)>0$ and all $x\ge2$, $1\le Q_0\le x^{1/8-\varepsilon}$,
+Fix an integer base $b\ge 2$. Put $m_b=b^3-b$ and let $\mathcal P_b^*(y)$ be the positive base-$`b`$ palindromes at most $y$ coprime to $m_b$. Write $S(n)=\prod_{p\mid n}(1-p^{-2})^{-1}$, over primes. Theorem 1 gives, for every $0<\varepsilon<1/8$, some $\sigma=\sigma(b,\varepsilon)>0$ and all $x\ge2$, $1\le Q_0\le x^{1/8-\varepsilon}$,
 
 $$
-\sum_{\substack{q\le Q_0\\ (q,m_b)=1}}
-\sup_{\substack{1\le y\le x\\ (a,q)=1}}
+\sum_{\substack{q\le Q_0\\\\ (q,m_b)=1}}
+\sup_{\substack{1\le y\le x\\\\ (a,q)=1}}
 \left|
-\sum_{\substack{n\in\mathcal P_b^*(y)\\n\equiv a\pmod q}}\mu(n)^2
--\frac{6S(m_b)S(q)}{\pi^2 q}|\mathcal P_b^*(y)|
+\sum_{\substack{n\in\mathcal P_b^\*(y)\\\\n\equiv a\pmod q}}\mu(n)^2
+-\frac{6S(m_b)S(q)}{\pi^2 q}|\mathcal P_b^\*(y)|
 \right|
 \ll_{b,\varepsilon}\sqrt{x}\exp(-\sigma\sqrt{\log x}).
 $$
